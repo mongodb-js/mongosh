@@ -12,8 +12,8 @@ async function readFileFirst(
       throw new Error('abort');
     }
     try {
-      const fileBuffer = await fs.readFile(file);
-      return fileBuffer.toString().trim();
+      const fileBuffer = await fs.readFile(file, 'utf8');
+      return fileBuffer.trim();
     } catch (ex) {}
   }
 
