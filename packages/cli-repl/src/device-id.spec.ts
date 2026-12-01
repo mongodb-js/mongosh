@@ -5,6 +5,7 @@ import { promises as fs } from 'fs';
 import { getDeviceIdForMongosh } from './device-id';
 import { EventEmitter } from 'events';
 import type { MongoshBus } from '@mongosh/types';
+import os from 'os';
 
 function moduleNotFound(id: string) {
   return Object.assign(new Error(`Cannot find module '${id}'`), {
@@ -29,6 +30,11 @@ describe('getDeviceIdForMongosh', function () {
   });
 
   describe('on linux', function () {
+    beforeEach(function () {
+      if (os.platform() !== 'linux') {
+        this.skip();
+      }
+    });
     describe('if native-id is not available', function () {
       let readFileStub: SinonStubbedMember<typeof fs.readFile>;
       let emitStub: SinonStubbedMember<MongoshBus['emit']>;
