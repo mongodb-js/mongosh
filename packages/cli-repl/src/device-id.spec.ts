@@ -91,6 +91,22 @@ describe('getDeviceIdForMongosh', function () {
         expect(deviceId).to.be.equal('OK-from-etc-machine-id');
       });
 
+      it('aborts when signalled before reading files', async function () {
+        whenFileContains('/var/lib/dbus/machine-id', '');
+        whenFileContains('/etc/machine-id', '');
+
+        abortController.abort();
+
+        const deviceId = await getDeviceIdForMongosh({
+          bus: mongoshBus,
+          signal: abortController.signal,
+        });
+
+        expect(deviceId).to.be.equal('unknown');
+        // we do not track timeouts
+        expect(emitStub).to.not.have.been.called;
+      });
+
       it('aborts in between files if it was signalled', async function () {
         abortWhenFileIsChecked('/var/lib/dbus/machine-id');
         whenFileContains('/etc/machine-id', '  OK-from-etc-machine-id  ');
