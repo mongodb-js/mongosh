@@ -54,7 +54,7 @@
     "@types/rimraf": "^3.0.0",
     "@types/tar-fs": "^2.0.0",
     "@types/tmp": "^0.2.3",
-    "cross-spawn": "^7.0.5",
+    "cross-spawn": "^7.1.2",
     "eslint": "^7.25.0",
     "prettier": "^2.8.8",
     "sinon-chai": "^4.0.1",
