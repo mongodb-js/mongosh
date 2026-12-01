@@ -5,8 +5,12 @@ import os from 'os';
 
 const LINUX_MACHINE_ID_FILES = ['/var/lib/dbus/machine-id', '/etc/machine-id'];
 
-async function tryLoadLinuxNativeId(signal: AbortSignal): Promise<string> {
+async function loadLinuxNativeId(signal: AbortSignal): Promise<string> {
   signal.throwIfAborted();
+  if (os.platform() !== 'linux') {
+    throw new Error('Unsupported platform.');
+  }
+
   for (const file of LINUX_MACHINE_ID_FILES) {
     signal.throwIfAborted();
     try {
@@ -36,15 +40,12 @@ export async function getDeviceIdForMongosh({
 }): Promise<string> {
   try {
     const getMachineId = loadOptionalNativeMachineIdModule();
-    if (!getMachineId && os.platform() === 'linux') {
-      // fallback to reading the file contents of /var/lib/dbus/machine-id or /etc/machine-id
-      return await tryLoadLinuxNativeId(signal);
-    }
 
     return await getDeviceId({
-      getMachineId: () => getMachineId({ raw: true }),
+      getMachineId: () =>
+        getMachineId?.({ raw: true }) ?? loadLinuxNativeId(signal),
       onError: (reason, error) => {
-        if (reason === 'abort') {
+        if (reason === 'abort' || error.name === 'AbortError') {
           return;
         }
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument

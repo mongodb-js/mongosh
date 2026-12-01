@@ -77,7 +77,9 @@ describe('getDeviceIdForMongosh', function () {
           bus: mongoshBus,
           signal: abortController.signal,
         });
-        expect(deviceId).to.be.equal('OK-from-dbus-machine-id');
+        expect(deviceId).to.be.equal(
+          '9e25f2bc10340d768096a105ad15b74938d4f29bdeacd3cc515f0d455503dde0'
+        );
       });
 
       it('reads from /etc/machine-id if the dbus info is not available', async function () {
@@ -88,7 +90,9 @@ describe('getDeviceIdForMongosh', function () {
           bus: mongoshBus,
           signal: abortController.signal,
         });
-        expect(deviceId).to.be.equal('OK-from-etc-machine-id');
+        expect(deviceId).to.be.equal(
+          '6b9baf05496306fd46e8483cee3451aeb5fb0008f9938a6f1ba875496e8b08ad'
+        );
       });
 
       it('aborts when signalled before reading files', async function () {
