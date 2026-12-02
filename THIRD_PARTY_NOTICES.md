@@ -451,7 +451,7 @@ Package|Version|License
 **[system-ca](#71d25a90a0a9952267b388b95c6df79dfc823a9243ebeb2b834720ba0104cc0a)**|3.0.1|Apache-2.0
 **[tar-fs](#907e1fea910142adbe6c4af5f6279670d17eff5a61dd89c7c7487b4a1257f35a)**|2.1.4|MIT
 **[tar-stream](#0dc8f500e45626ff1f83a8b3bb9d4dbae5ce9f2df7fc81b5eca6af1af2e85d27)**|2.2.0|MIT
-**[tar](#60084ba1dfc104fc5913fddf44f263f540deb54f0842678f7aacbb1a87c50fbe)**|7.5.22|BlueOak-1.0.0
+**[tar](#a42e54ba4f6c2410c0399cdf1f0f8b549231639c06bcce1a957edb2ea1ada3dd)**|8.0.0|BlueOak-1.0.0
 **[text-table](#408475075eb207dd5ae8858365d5b39a25bebe2b757601c43164cec36f315b23)**|0.2.0|MIT
 **[toidentifier](#2067d1f99d35f28c8384d3e9762282f3c2ded0041392af855caf28ba2209bd2a)**|1.0.1|MIT
 **[tr46](#4feee99112f5c98ed690b06fef9805b3626bef43e424319f97ca7dc48c928206)**|5.1.1|MIT
@@ -32491,8 +32491,8 @@ License files:
       THE SOFTWARE.
 
 
-<a id="60084ba1dfc104fc5913fddf44f263f540deb54f0842678f7aacbb1a87c50fbe"></a>
-### [tar](https://www.npmjs.com/package/tar) (version 7.5.22)
+<a id="a42e54ba4f6c2410c0399cdf1f0f8b549231639c06bcce1a957edb2ea1ada3dd"></a>
+### [tar](https://www.npmjs.com/package/tar) (version 8.0.0)
 License tags: BlueOak-1.0.0
 
 License files:
