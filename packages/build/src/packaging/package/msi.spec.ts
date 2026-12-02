@@ -98,20 +98,25 @@ describe('package windows', function () {
       ),
     ]).size;
 
-    // Every installed file gets an explicit ACL that denies write access to
-    // non-administrators. MSI overwrites the contents of a pre-existing file
-    // but leaves its DACL alone, so the files need this and not just the dir.
+    // Every installed file gets an explicit, protected ACL for per-machine
+    // installs. The `P` flag disables inheritance and the ALLUSERS condition
+    // leaves per-user installs writable so they can install and upgrade. MSI
+    // overwrites a pre-existing file's contents but leaves its DACL alone, so
+    // the files need this and not just the directory.
     const filesWithPermissions = singleLineWxs.match(
-      /<File [^>]*><Permission User="Administrators" GenericAll="yes"\/><Permission User="SYSTEM" GenericAll="yes"\/><Permission User="Everyone" GenericRead="yes" GenericExecute="yes"\/><\/File>/g
+      /<File [^>]*><PermissionEx Id="FilePermissions\.\d+" Sddl="D:P\(A;;FA;;;BA\)\(A;;FA;;;SY\)\(A;;GRGX;;;WD\)"><Condition><!\[CDATA\[ALLUSERS\]\]><\/Condition><\/PermissionEx><\/File>/g
     );
     expect(filesWithPermissions).to.have.lengthOf(numberOfFiles);
 
-    // The install directory is locked down too.
+    // The install directory is locked down too, for per-machine installs only.
     expect(singleLineWxs).to.include(
       '<Component Id="INSTALLFOLDER.permissions"'
     );
     expect(singleLineWxs).to.include(
-      '<CreateFolder> <Permission User="Administrators" GenericAll="yes"/> <Permission User="SYSTEM" GenericAll="yes"/> <Permission User="Everyone" GenericRead="yes" GenericExecute="yes"/> </CreateFolder>'
+      '<PermissionEx Id="INSTALLFOLDER.permissions" Sddl="D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;GRGX;;;WD)"> <Condition><![CDATA[ALLUSERS]]></Condition> </PermissionEx>'
     );
+
+    // MsiLockPermissionsEx requires Windows Installer 5.0.
+    expect(singleLineWxs).to.include('InstallerVersion="500"');
   });
 });

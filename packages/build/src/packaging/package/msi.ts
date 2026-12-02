@@ -33,13 +33,18 @@ export async function createMsiPackage(
       ...pkg.otherDocFilePaths.map(({ packagedFilePath }) => packagedFilePath),
     ]),
   ];
+  // Explicit, protected DACL (`P` disables inheritance): Administrators and
+  // SYSTEM get full control, Everyone gets read/execute. Only applied to
+  // per-machine installs; per-user installs live in a directory the user
+  // already owns and must keep write access so the install can complete.
+  const fileSddl = 'D:P(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;WD)';
   const msiComponentList = filenames
     .map(
-      (f) =>
+      (f, index) =>
         `<Component><File Source="$(var.BuildFolder)\\${f}">` +
-        '<Permission User="Administrators" GenericAll="yes"/>' +
-        '<Permission User="SYSTEM" GenericAll="yes"/>' +
-        '<Permission User="Everyone" GenericRead="yes" GenericExecute="yes"/>' +
+        `<PermissionEx Id="FilePermissions.${index}" Sddl="${fileSddl}">` +
+        '<Condition><![CDATA[ALLUSERS]]></Condition>' +
+        '</PermissionEx>' +
         '</File></Component>'
     )
     .join('\n');
