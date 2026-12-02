@@ -13,14 +13,13 @@ import { Console } from 'console';
 import { promises as fs } from 'fs';
 import stream, { PassThrough } from 'stream';
 import { once } from 'events';
-import * as tar from 'tar';
+import { extract } from 'tar';
 import zlib from 'zlib';
 import bson from 'bson';
 import { z } from 'zod';
 import type { Response } from '@mongodb-js/devtools-proxy-support';
 import { spawn } from 'cross-spawn';
 
-const pipeline = promisify(stream.pipeline);
 const brotliCompress = promisify(zlib.brotliCompress);
 const brotliDecompress = promisify(zlib.brotliDecompress);
 
@@ -285,7 +284,11 @@ export class SnippetManager implements ShellPlugin {
     });
     interrupted.checkpoint();
     await fs.mkdir(npmdir, { recursive: true });
-    await pipeline(npmTarball.body, tar.x({ strip: 1, C: npmdir }));
+    await extract({
+      input: stream.Readable.from(npmTarball.body),
+      strip: 1,
+      cwd: npmdir,
+    });
     await this.editPackageJSON((pjson) => {
       (pjson.dependencies ??= {}).npm = '*';
     });
