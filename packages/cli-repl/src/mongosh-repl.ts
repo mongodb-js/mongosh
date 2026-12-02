@@ -560,6 +560,8 @@ class MongoshNodeRepl implements EvaluationListener {
 
     // This is used below for multiline history manipulation.
     let originalHistory: string[] | null = null;
+    // Whether the 'line' listener removed the most recent line from history.
+    let lastLineRemoved = false;
 
     asyncRepl.addReplEventForEvalReady(
       repl,
@@ -598,14 +600,17 @@ class MongoshNodeRepl implements EvaluationListener {
     // value we just typed, and shift it off the history array if the info is
     // sensitive.
     repl.on('line', () => {
+      lastLineRemoved = false;
       if (this.redactHistory !== 'keep') {
         const history: string[] = (repl as any).history;
+        const lengthBefore = history.length;
         changeHistory(
           history,
           this.redactHistory === 'remove-redact'
             ? 'redact-sensitive-data'
             : 'keep-sensitive-data'
         );
+        lastLineRemoved = history.length < lengthBefore;
       }
     });
     // We also want to group multiline history entries and .editor input into
@@ -621,8 +626,8 @@ class MongoshNodeRepl implements EvaluationListener {
           // If this is the first recoverable error we encounter, store the
           // current history in order to be later able to restore it.
           // We skip the first entry because it is part of the multiline
-          // input.
-          originalHistory = history.slice(1);
+          // input, unless the 'line' listener already removed it as sensitive.
+          originalHistory = history.slice(lastLineRemoved ? 0 : 1);
         }
       } else if (originalHistory !== null) {
         // We are seeing the first completion after a recoverable error that
@@ -635,6 +640,16 @@ class MongoshNodeRepl implements EvaluationListener {
         const newHistoryEntry = makeMultilineJSIntoSingleLine(ev.input);
         if (newHistoryEntry.length > 0) {
           originalHistory.unshift(newHistoryEntry);
+          // The per-line redaction in the 'line' listener only saw individual
+          // physical lines, so the rebuilt entry must be redacted again.
+          if (this.redactHistory !== 'keep') {
+            changeHistory(
+              originalHistory,
+              this.redactHistory === 'remove-redact'
+                ? 'redact-sensitive-data'
+                : 'keep-sensitive-data'
+            );
+          }
         }
         history.splice(0, history.length, ...originalHistory);
         originalHistory = null;
