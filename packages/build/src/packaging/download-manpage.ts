@@ -1,9 +1,8 @@
 import fetch from 'node-fetch';
-import * as tar from 'tar';
+import { extract } from 'tar';
 import { createReadStream, createWriteStream, promises as fs } from 'fs';
-import { promisify } from 'util';
 import { join, basename } from 'path';
-import { pipeline } from 'stream';
+import stream from 'stream';
 import { createGzip } from 'zlib';
 
 export async function downloadManpage(
@@ -16,8 +15,11 @@ export async function downloadManpage(
   if (!response.ok || !response.body) {
     throw new Error(`Unexpected response while fetching ${url}`);
   }
-  await promisify(pipeline)(response.body, tar.x({ cwd: destination }));
-  await promisify(pipeline)(
+  await extract({
+    input: stream.Readable.from(response.body),
+    cwd: destination,
+  });
+  await stream.promises.pipeline(
     createReadStream(join(destination, basename(name, '.gz'))),
     createGzip(),
     createWriteStream(join(destination, name))
