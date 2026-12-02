@@ -54,4 +54,64 @@ describe('package windows', function () {
       fileContent
     );
   });
+
+  it('locks down install directory and file permissions', async function () {
+    let generatedWxs = '';
+    const outFile = path.join(tmpPkg.tarballDir, 'outfile.msi');
+    const execFileStub = async (
+      cmd: string,
+      _args: string[],
+      opts: { cwd: string }
+    ) => {
+      if (cmd.toLowerCase().endsWith('candle.exe')) {
+        generatedWxs = await fs.readFile(
+          path.join(opts.cwd, 'Product.wxs'),
+          'utf8'
+        );
+      } else {
+        const releaseDir = path.join(opts.cwd, 'bin', 'Release');
+        await fs.mkdir(releaseDir, { recursive: true });
+        await fs.writeFile(path.join(releaseDir, path.basename(outFile)), '', {
+          encoding: 'utf8',
+        });
+      }
+    };
+
+    await createMsiPackage(
+      tmpPkg.pkgConfig,
+      tmpPkg.pkgConfig.msiTemplateDir,
+      'x64',
+      outFile,
+      execFileStub as any
+    );
+
+    const singleLineWxs = generatedWxs.replace(/\s\s+/g, ' ');
+    const numberOfFiles = new Set([
+      ...tmpPkg.pkgConfig.binaries.map(({ sourceFilePath }) =>
+        path.basename(sourceFilePath)
+      ),
+      ...tmpPkg.pkgConfig.binaries.map(
+        ({ license }) => license.packagedFilePath
+      ),
+      ...tmpPkg.pkgConfig.otherDocFilePaths.map(
+        ({ packagedFilePath }) => packagedFilePath
+      ),
+    ]).size;
+
+    // Every installed file gets an explicit ACL that denies write access to
+    // non-administrators. MSI overwrites the contents of a pre-existing file
+    // but leaves its DACL alone, so the files need this and not just the dir.
+    const filesWithPermissions = singleLineWxs.match(
+      /<File [^>]*><Permission User="Administrators" GenericAll="yes"\/><Permission User="SYSTEM" GenericAll="yes"\/><Permission User="Everyone" GenericRead="yes" GenericExecute="yes"\/><\/File>/g
+    );
+    expect(filesWithPermissions).to.have.lengthOf(numberOfFiles);
+
+    // The install directory is locked down too.
+    expect(singleLineWxs).to.include(
+      '<Component Id="INSTALLFOLDER.permissions"'
+    );
+    expect(singleLineWxs).to.include(
+      '<CreateFolder> <Permission User="Administrators" GenericAll="yes"/> <Permission User="SYSTEM" GenericAll="yes"/> <Permission User="Everyone" GenericRead="yes" GenericExecute="yes"/> </CreateFolder>'
+    );
+  });
 });

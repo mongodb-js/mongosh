@@ -35,7 +35,12 @@ export async function createMsiPackage(
   ];
   const msiComponentList = filenames
     .map(
-      (f) => `<Component><File Source="$(var.BuildFolder)\\${f}"/></Component>`
+      (f) =>
+        `<Component><File Source="$(var.BuildFolder)\\${f}">` +
+        '<Permission User="Administrators" GenericAll="yes"/>' +
+        '<Permission User="SYSTEM" GenericAll="yes"/>' +
+        '<Permission User="Everyone" GenericRead="yes" GenericExecute="yes"/>' +
+        '</File></Component>'
     )
     .join('\n');
   const version = sanitizeVersion(pkg.metadata.version, 'msi');

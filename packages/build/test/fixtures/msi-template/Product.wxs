@@ -49,6 +49,19 @@
         <CreateFolder/>
         <Environment Name="PATH" Action="set" Part="last" Permanent="no" Value="[INSTALLFOLDER]" Id="PATH.usr" System="no"/>
       </Component>
+      <!-- Lock down the install directory: an administrator can install into
+           a directory a low-privileged user can write to, and that user could
+           then replace the installed executable. The core Permission element
+           writes an explicit DACL (disabling inheritance), unlike
+           util:PermissionEx which only adds ACEs, so inherited write grants
+           do not survive. -->
+      <Component Id="INSTALLFOLDER.permissions" Guid="{872D1950-5FA8-4A89-91E2-81657DC12D66}">
+        <CreateFolder>
+          <Permission User="Administrators" GenericAll="yes"/>
+          <Permission User="SYSTEM" GenericAll="yes"/>
+          <Permission User="Everyone" GenericRead="yes" GenericExecute="yes"/>
+        </CreateFolder>
+      </Component>
     </ComponentGroup>
   </Product>
 </Wix>
