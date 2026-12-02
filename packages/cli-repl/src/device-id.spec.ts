@@ -60,7 +60,7 @@ describe('getDeviceIdForMongosh', function () {
       }
 
       function abortWhenFileIsChecked(filePath: string): void {
-        readFileStub.withArgs(filePath).callsFake(async () => {
+        readFileStub.withArgs(filePath).callsFake(() => {
           abortController.abort();
           throw 'Aborted';
         });
@@ -85,6 +85,19 @@ describe('getDeviceIdForMongosh', function () {
       it('reads from /etc/machine-id if the dbus info is not available', async function () {
         whenFileContains('/etc/machine-id', '  OK-from-etc-machine-id  ');
         whenFileDoesNotExist('/var/lib/dbus/machine-id');
+
+        const deviceId = await getDeviceIdForMongosh({
+          bus: mongoshBus,
+          signal: abortController.signal,
+        });
+        expect(deviceId).to.be.equal(
+          '6b9baf05496306fd46e8483cee3451aeb5fb0008f9938a6f1ba875496e8b08ad'
+        );
+      });
+
+      it('skips an empty id file', async function () {
+        whenFileContains('/etc/machine-id', '  OK-from-etc-machine-id  ');
+        whenFileContains('/var/lib/dbus/machine-id', '');
 
         const deviceId = await getDeviceIdForMongosh({
           bus: mongoshBus,

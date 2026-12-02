@@ -15,8 +15,15 @@ async function loadLinuxNativeId(signal: AbortSignal): Promise<string> {
     signal.throwIfAborted();
     try {
       const id = await fs.readFile(file, { encoding: 'utf8', signal });
-      return id.trim();
-    } catch (ex) {}
+      const trimmedId = id.trim();
+      if (trimmedId === '') {
+        continue;
+      }
+
+      return trimmedId;
+    } catch (ex) {
+      // do nothing, just continue
+    }
   }
 
   throw new Error('No machine-id file available');
