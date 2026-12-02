@@ -1,5 +1,5 @@
 The following third-party software is used by and included in **mongosh**.
-This document was automatically generated on Tue Dec 01 2026.
+This document was automatically generated on Wed Dec 02 2026.
 
 ## List of dependencies
 
@@ -194,7 +194,7 @@ Package|Version|License
 **[cookie-signature](#c34745e22d9cb7780483441cd3d34efff81714675558c13ce856e7e94aa640f3)**|1.2.2|MIT
 **[cookie](#bde361a738adb8c6192392882be351044a7c3288371719294b61bf796e2a8126)**|0.7.2|MIT
 **[cpu-features](#5cc8a81a046950da99f4224ebaf7f620dad62a61362f6cc5e8629aebf7d59094)**|0.0.10|MIT
-**[cross-spawn](#50cb51119b3e7a0445ea15e1e026e95d2137df62a2bd344230886c9dcc0a7e64)**|7.0.6|MIT
+**[cross-spawn](#52e6fc69982299be3a0fdf98a8fa2c19013cba37b0f2a3347e3868b99b9dda11)**|7.1.2|MIT
 **[data-uri-to-buffer](#496bb13aeb7c14308e5c8c3e20ea81509260ff27a35abfc39b316ced3c5d6860)**|4.0.1|MIT
 **[data-uri-to-buffer](#27ce7d71d79fc8fbfcac8bfd802d2dd044056224bb2a737180caf2d7e268c5ad)**|6.0.2|MIT
 **[data-view-buffer](#82badc9846f49d35cc0e3be5437e1a9f461963d80c0b54c058307a2c64f07049)**|1.0.2|MIT
@@ -22078,8 +22078,8 @@ License files:
       IN THE SOFTWARE.
 
 
-<a id="50cb51119b3e7a0445ea15e1e026e95d2137df62a2bd344230886c9dcc0a7e64"></a>
-### [cross-spawn](https://www.npmjs.com/package/cross-spawn) (version 7.0.6)
+<a id="52e6fc69982299be3a0fdf98a8fa2c19013cba37b0f2a3347e3868b99b9dda11"></a>
+### [cross-spawn](https://www.npmjs.com/package/cross-spawn) (version 7.1.2)
 License tags: MIT
 
 License files:
