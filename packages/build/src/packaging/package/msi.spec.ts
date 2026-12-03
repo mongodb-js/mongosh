@@ -98,23 +98,30 @@ describe('package windows', function () {
       ),
     ]).size;
 
-    // Every installed file gets an explicit, protected ACL for per-machine
-    // installs. The `P` flag disables inheritance and the ALLUSERS condition
-    // leaves per-user installs writable so they can install and upgrade. MSI
+    // Every installed file gets an explicit, protected ACL for elevated
+    // installs. The `P` flag disables inheritance and the Privileged condition
+    // leaves unelevated installs writable so they can install and upgrade. MSI
     // overwrites a pre-existing file's contents but leaves its DACL alone, so
     // the files need this and not just the directory.
     const filesWithPermissions = singleLineWxs.match(
-      /<File [^>]*><PermissionEx Id="FilePermissions\.\d+" Sddl="D:P\(A;;FA;;;BA\)\(A;;FA;;;SY\)\(A;;GRGX;;;WD\)"><Condition><!\[CDATA\[ALLUSERS\]\]><\/Condition><\/PermissionEx><\/File>/g
+      /<File [^>]*><PermissionEx Id="FilePermissions\.\d+" Sddl="D:P\(A;;FA;;;BA\)\(A;;FA;;;SY\)\(A;;GRGX;;;WD\)"><Condition><!\[CDATA\[Privileged\]\]><\/Condition><\/PermissionEx><\/File>/g
     );
     expect(filesWithPermissions).to.have.lengthOf(numberOfFiles);
 
-    // The install directory is locked down too, for per-machine installs only.
+    // The install directory is locked down too, for elevated installs only.
     expect(singleLineWxs).to.include(
       '<Component Id="INSTALLFOLDER.permissions"'
     );
     expect(singleLineWxs).to.include(
-      '<PermissionEx Id="INSTALLFOLDER.permissions" Sddl="D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;GRGX;;;WD)"> <Condition><![CDATA[ALLUSERS]]></Condition> </PermissionEx>'
+      'Sddl="D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;GRGX;;;WD)"'
     );
+    expect(singleLineWxs).to.match(
+      /<PermissionEx Id="INSTALLFOLDER\.permissions"[^>]*>\s*<Condition><!\[CDATA\[Privileged\]\]><\/Condition>\s*<\/PermissionEx>/
+    );
+
+    // The legacy LockPermissions table must not be used: a package containing
+    // both tables fails to install with error 1941.
+    expect(singleLineWxs).to.not.include('<Permission ');
 
     // MsiLockPermissionsEx requires Windows Installer 5.0.
     expect(singleLineWxs).to.include('InstallerVersion="500"');

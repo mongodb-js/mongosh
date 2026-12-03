@@ -35,15 +35,15 @@ export async function createMsiPackage(
   ];
   // Explicit, protected DACL (`P` disables inheritance): Administrators and
   // SYSTEM get full control, Everyone gets read/execute. Only applied to
-  // per-machine installs; per-user installs live in a directory the user
-  // already owns and must keep write access so the install can complete.
+  // elevated (Privileged) installs; an unelevated install can't escalate
+  // anything and the user must keep write access to install and upgrade.
   const fileSddl = 'D:P(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;WD)';
   const msiComponentList = filenames
     .map(
       (f, index) =>
         `<Component><File Source="$(var.BuildFolder)\\${f}">` +
         `<PermissionEx Id="FilePermissions.${index}" Sddl="${fileSddl}">` +
-        '<Condition><![CDATA[ALLUSERS]]></Condition>' +
+        '<Condition><![CDATA[Privileged]]></Condition>' +
         '</PermissionEx>' +
         '</File></Component>'
     )

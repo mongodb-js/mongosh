@@ -49,17 +49,16 @@
         <CreateFolder/>
         <Environment Name="PATH" Action="set" Part="last" Permanent="no" Value="[INSTALLFOLDER]" Id="PATH.usr" System="no"/>
       </Component>
-      <!-- Lock down the install directory for per-machine installs only: an
+      <!-- Lock down the install directory for elevated installs: an
            administrator can install into a directory a low-privileged user can
            write to, and that user could then replace the installed executable.
-           Per-user installs are left alone because the installing user owns
-           the directory and must keep write access. The protected SDDL (`P`)
+           Unelevated installs can't escalate anything and the user must keep
+           write access, so they are left alone. The protected SDDL (`P`)
            disables inheritance so ACEs from the parent do not survive. -->
       <Component Id="INSTALLFOLDER.permissions" Guid="{872D1950-5FA8-4A89-91E2-81657DC12D66}">
-        <Condition><![CDATA[ALLUSERS]]></Condition>
         <CreateFolder>
           <PermissionEx Id="INSTALLFOLDER.permissions" Sddl="D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;GRGX;;;WD)">
-            <Condition><![CDATA[ALLUSERS]]></Condition>
+            <Condition><![CDATA[Privileged]]></Condition>
           </PermissionEx>
         </CreateFolder>
       </Component>
