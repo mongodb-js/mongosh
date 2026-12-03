@@ -33,9 +33,19 @@ export async function createMsiPackage(
       ...pkg.otherDocFilePaths.map(({ packagedFilePath }) => packagedFilePath),
     ]),
   ];
+  // Explicit, protected DACL (`P` disables inheritance): Administrators and
+  // SYSTEM get full control, Everyone gets read/execute. Only applied to
+  // elevated (Privileged) installs; an unelevated install can't escalate
+  // anything and the user must keep write access to install and upgrade.
+  const fileSddl = 'D:P(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;WD)';
   const msiComponentList = filenames
     .map(
-      (f) => `<Component><File Source="$(var.BuildFolder)\\${f}"/></Component>`
+      (f, index) =>
+        `<Component><File Source="$(var.BuildFolder)\\${f}">` +
+        `<PermissionEx Id="FilePermissions.${index}" Sddl="${fileSddl}">` +
+        '<Condition><![CDATA[Privileged]]></Condition>' +
+        '</PermissionEx>' +
+        '</File></Component>'
     )
     .join('\n');
   const version = sanitizeVersion(pkg.metadata.version, 'msi');

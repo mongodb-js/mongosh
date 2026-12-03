@@ -3,7 +3,7 @@
   <?include $(sys.SOURCEFILEDIR)Definitions.wxi?>
 
   <Product Id="*" Name="$(var.FullProductName)" Language="1033" Version="$(var.Version)" Manufacturer="$(var.Manufacturer)" UpgradeCode="dd25c0ee-96f6-41b6-822e-114383205ddf">
-    <Package InstallerVersion="200" Compressed="yes"/>
+    <Package InstallerVersion="500" Compressed="yes"/>
 
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." Schedule="afterInstallExecute"/>
     <MediaTemplate EmbedCab="yes" />
@@ -48,6 +48,19 @@
         <Condition><![CDATA[Not ALLUSERS]]></Condition>
         <CreateFolder/>
         <Environment Name="PATH" Action="set" Part="last" Permanent="no" Value="[INSTALLFOLDER]" Id="PATH.usr" System="no"/>
+      </Component>
+      <!-- Lock down the install directory for elevated installs: an
+           administrator can install into a directory a low-privileged user can
+           write to, and that user could then replace the installed executable.
+           Unelevated installs can't escalate anything and the user must keep
+           write access, so they are left alone. The protected SDDL (`P`)
+           disables inheritance so ACEs from the parent do not survive. -->
+      <Component Id="INSTALLFOLDER.permissions" Guid="{872D1950-5FA8-4A89-91E2-81657DC12D66}">
+        <CreateFolder>
+          <PermissionEx Id="INSTALLFOLDER.permissions" Sddl="D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;GRGX;;;WD)">
+            <Condition><![CDATA[Privileged]]></Condition>
+          </PermissionEx>
+        </CreateFolder>
       </Component>
     </ComponentGroup>
   </Product>
