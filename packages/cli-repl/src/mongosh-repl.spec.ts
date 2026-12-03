@@ -9,6 +9,7 @@ import { ADMIN_DB } from '../../shell-api/lib/enums';
 import { CliUserConfig } from '@mongosh/types';
 import { EventEmitter, once } from 'events';
 import path from 'path';
+import fs from 'fs';
 import type { Duplex } from 'stream';
 import { PassThrough } from 'stream';
 import type { StubbedInstance } from 'ts-sinon';
@@ -970,6 +971,82 @@ describe('MongoshNodeRepl', function () {
                 'connection',
                 'config.set("redactHistory", "remove-redact");',
               ]);
+            });
+
+            context('with multi-line input', function () {
+              const readHistoryFile = async () =>
+                await fs.promises.readFile(
+                  path.join(tmpdir.path, 'history'),
+                  'utf8'
+                );
+
+              it('removes sensitive multi-line commands', async function () {
+                input.write('db.createUser({ user: "u",\n');
+                await tick();
+                input.write('pwd: "s3cr3t" })\n');
+                await waitEval(bus);
+                input.write('connection\n');
+                await once(
+                  nonnull(mongoshRepl.runtimeState().repl),
+                  'flushHistory'
+                );
+
+                expect(getHistory()).to.deep.equal(['connection']);
+                expect(await readHistoryFile()).to.not.include('s3cr3t');
+              });
+
+              it('keeps the previous entry when the first line of a multi-line command is removed', async function () {
+                input.write('let a = 1\n');
+                await waitEval(bus);
+                input.write('db.createUser({ user: "u",\n');
+                await tick();
+                input.write('pwd: "s3cr3t" })\n');
+                await waitEval(bus);
+
+                expect(getHistory()).to.deep.equal(['let a = 1']);
+              });
+
+              it('removes sensitive multi-line commands from .editor', async function () {
+                input.write('.editor\n');
+                await tick();
+                input.write('db.createUser({ user: "u",\n');
+                await tick();
+                input.write('pwd: "s3cr3t" })\n');
+                await tick();
+                input.write('\u0004'); // Ctrl+D
+                await waitEval(bus);
+                input.write('connection\n');
+                await once(
+                  nonnull(mongoshRepl.runtimeState().repl),
+                  'flushHistory'
+                );
+
+                expect(getHistory()).to.deep.equal(['connection', '.editor']);
+                expect(await readHistoryFile()).to.not.include('s3cr3t');
+              });
+
+              it('redacts other sensitive data in multi-line commands when asked to', async function () {
+                input.write('config.set("redactHistory", "remove-redact");\n');
+                await waitEval(bus);
+                input.write('obj = ({ email:\n');
+                await tick();
+                input.write('"foo@example.org" })\n');
+                await waitEval(bus);
+                input.write('connection\n');
+                await once(
+                  nonnull(mongoshRepl.runtimeState().repl),
+                  'flushHistory'
+                );
+
+                expect(getHistory()).to.deep.equal([
+                  'connection',
+                  'obj = { email: "<email>" }',
+                  'config.set("redactHistory", "remove-redact");',
+                ]);
+                expect(await readHistoryFile()).to.not.include(
+                  'foo@example.org'
+                );
+              });
             });
           });
         });
