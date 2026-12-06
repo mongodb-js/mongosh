@@ -55,6 +55,30 @@ describe('Translator', function () {
           )
         ).to.include('Calculates');
       });
+
+      it('returns the corrected descriptions for role revocation methods', function () {
+        const descriptions = [
+          {
+            key: 'shell-api.classes.Database.help.attributes.revokeRolesFromUser',
+            expected:
+              'Removes one or more roles from a user on the current database.',
+          },
+          {
+            key: 'shell-api.classes.Database.help.attributes.revokeRolesFromRole',
+            expected:
+              'Removes one or more roles from a role on the current database.',
+          },
+          {
+            key: 'shell-api.classes.Database.help.attributes.revokePrivilegesFromRole',
+            expected:
+              'Removes one or more privileges from a role on the current database.',
+          },
+        ];
+
+        for (const { key, expected } of descriptions) {
+          expect(translator.translateApiHelp(key)).to.include(expected);
+        }
+      });
     });
 
     context('when the key is not found', function () {
