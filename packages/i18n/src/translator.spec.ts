@@ -57,6 +57,7 @@ describe('Translator', function () {
       });
 
       it('returns the corrected descriptions for role revocation methods', function () {
+        // Check each affected catalog entry through the API-help translator.
         const descriptions = [
           {
             key: 'shell-api.classes.Database.help.attributes.revokeRolesFromUser',
