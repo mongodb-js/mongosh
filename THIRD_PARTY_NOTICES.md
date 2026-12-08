@@ -1,5 +1,5 @@
 The following third-party software is used by and included in **mongosh**.
-This document was automatically generated on Mon Dec 07 2026.
+This document was automatically generated on Tue Dec 08 2026.
 
 ## List of dependencies
 
@@ -342,7 +342,7 @@ Package|Version|License
 **[mime-db](#4f88fcddeb8de9fdedcbb3e2497dbf09ef2b2f4011c8737c093169df36869deb)**|1.54.0|MIT
 **[mime-types](#d3f6b61aada9a3c3ec5532a5dcbcc1ef5b8d0cbff594adb68716f614377ffd77)**|3.0.2|MIT
 **[mimic-response](#3a8c7e8eed886630dd878b11cbb7ef72840b3bab1f8d4251956ca4f9fa40925f)**|3.1.0|MIT
-**[minimatch](#19818945c94b3df823b94bea9add0d07d899ce144aede17f57c05bc650476e77)**|11.0.5|BlueOak-1.0.0
+**[minimatch](#a38c17bc90ee304a3b6057daba6725dc17783c5804da2867b4b772a842a225ba)**|11.0.11|BlueOak-1.0.0
 **[minimist](#8162d302efd0533ce00fc8a52dd6703dbb4205435af84e72b7694c608a729de4)**|1.2.8|MIT
 **[mkdirp-classic](#e79cc875152b50c2eb57a97163d99f0155bf4e4af7ba4a7e01c12a17a4a3305c)**|0.5.3|MIT
 **[mongodb-client-encryption](#d51bc496aad712aff10716acb139c248545f100815af800ea4cfa8d2e9d73db3)**|7.2.1|Apache-2.0
@@ -449,9 +449,9 @@ Package|Version|License
 **[strip-json-comments](#30c033ea06e2fc5831069ae3348fedc44cf44d65ec1ca8e7a0afd01789f5bb05)**|2.0.1|MIT
 **[supports-color](#b97a30572cac0a03b8cf442bc01621a041d5714550984f25cb71fac2587edbd6)**|7.2.0|MIT
 **[system-ca](#71d25a90a0a9952267b388b95c6df79dfc823a9243ebeb2b834720ba0104cc0a)**|3.0.1|Apache-2.0
-**[tar-fs](#907e1fea910142adbe6c4af5f6279670d17eff5a61dd89c7c7487b4a1257f35a)**|2.1.4|MIT
+**[tar-fs](#25282d30c9577edf52dfddfcb5008041b6b02fd941a12cf92c66a4f5c8ac1048)**|2.1.6|MIT
 **[tar-stream](#0dc8f500e45626ff1f83a8b3bb9d4dbae5ce9f2df7fc81b5eca6af1af2e85d27)**|2.2.0|MIT
-**[tar](#a42e54ba4f6c2410c0399cdf1f0f8b549231639c06bcce1a957edb2ea1ada3dd)**|8.0.0|BlueOak-1.0.0
+**[tar](#fca816186b6ed74d9fc11b929cd3956af12b489e54a5839c2fdae14afa5d9ab7)**|8.1.5|BlueOak-1.0.0
 **[text-table](#408475075eb207dd5ae8858365d5b39a25bebe2b757601c43164cec36f315b23)**|0.2.0|MIT
 **[toidentifier](#2067d1f99d35f28c8384d3e9762282f3c2ded0041392af855caf28ba2209bd2a)**|1.0.1|MIT
 **[tr46](#4feee99112f5c98ed690b06fef9805b3626bef43e424319f97ca7dc48c928206)**|5.1.1|MIT
@@ -27843,8 +27843,8 @@ License files:
       
 
 
-<a id="19818945c94b3df823b94bea9add0d07d899ce144aede17f57c05bc650476e77"></a>
-### [minimatch](https://www.npmjs.com/package/minimatch) (version 11.0.5)
+<a id="a38c17bc90ee304a3b6057daba6725dc17783c5804da2867b4b772a842a225ba"></a>
+### [minimatch](https://www.npmjs.com/package/minimatch) (version 11.0.11)
 License tags: BlueOak-1.0.0
 
 License files:
@@ -32431,8 +32431,8 @@ License files:
       
 
 
-<a id="907e1fea910142adbe6c4af5f6279670d17eff5a61dd89c7c7487b4a1257f35a"></a>
-### [tar-fs](https://www.npmjs.com/package/tar-fs) (version 2.1.4)
+<a id="25282d30c9577edf52dfddfcb5008041b6b02fd941a12cf92c66a4f5c8ac1048"></a>
+### [tar-fs](https://www.npmjs.com/package/tar-fs) (version 2.1.6)
 License tags: MIT
 
 License files:
@@ -32491,8 +32491,8 @@ License files:
       THE SOFTWARE.
 
 
-<a id="a42e54ba4f6c2410c0399cdf1f0f8b549231639c06bcce1a957edb2ea1ada3dd"></a>
-### [tar](https://www.npmjs.com/package/tar) (version 8.0.0)
+<a id="fca816186b6ed74d9fc11b929cd3956af12b489e54a5839c2fdae14afa5d9ab7"></a>
+### [tar](https://www.npmjs.com/package/tar) (version 8.1.5)
 License tags: BlueOak-1.0.0
 
 License files:
