@@ -70,6 +70,7 @@
     "@mongodb-js/devtools-proxy-support": "^0.7.29",
     "@mongodb-js/get-os-info": "^0.7.0",
     "@mongodb-js/mongodb-redact": "^1.4.19",
+    "@mongodb-js/native-machine-id": "^0.3.6",
     "@mongosh/arg-parser": "^5.6.3",
     "@mongosh/autocomplete": "^5.9.12",
     "@mongosh/editor": "^5.9.12",
@@ -101,7 +102,8 @@
     "pretty-repl": "^4.0.2",
     "semver": "^7.5.4",
     "strip-ansi": "^6.0.0",
-    "text-table": "^0.2.0"
+    "text-table": "^0.2.0",
+    "glibc-version": "^1.0.1"
   },
   "devDependencies": {
     "@mongodb-js/eslint-config-mongosh": "^1.0.0",
@@ -116,7 +118,7 @@
     "@types/text-table": "^0.2.1",
     "chai-as-promised": "^8.0.2",
     "eslint": "^7.25.0",
-    "mongodb": "^7.10.0",
+    "mongodb": "^7.5.0",
     "mongodb-crypt-library-dummy": "^1.0.2",
     "prettier": "^2.8.8",
     "webpack-merge": "^5.8.0"

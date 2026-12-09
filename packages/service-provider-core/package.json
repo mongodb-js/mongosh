@@ -39,7 +39,7 @@
     "@mongosh/errors": "2.6.0",
     "@mongosh/shell-bson": "3.2.0",
     "bson": "^7.3.1",
-    "mongodb": "^7.10.0",
+    "mongodb": "^7.5.0",
     "mongodb-connection-string-url": "^7.0.2"
   },
   "devDependencies": {

@@ -47,16 +47,18 @@
   },
   "dependencies": {
     "@aws-sdk/credential-providers": "^3.1009.0",
-    "@mongodb-js/devtools-connect": "^5.0.13",
     "@mongodb-js/mongodb-build-info": "^1.9.19",
     "@mongodb-js/oidc-plugin": "^2.2.1",
+    "@mongodb-js/devtools-connect": "^5.0.13",
     "@mongosh/errors": "2.6.0",
     "@mongosh/service-provider-core": "5.6.2",
     "@mongosh/types": "^5.4.2",
     "gcp-metadata": "^7.0.1",
-    "mongodb": "^7.10.0",
+    "mongodb": "^7.5.0",
     "mongodb-connection-string-url": "^7.0.2",
-    "socks": "^2.8.3"
+    "socks": "^2.8.3",
+    "mongodb-client-encryption": "^7.2.1",
+    "kerberos": "^7.0.0"
   },
   "optionalDependencies": {
     "kerberos": "^7.0.0",
@@ -66,9 +68,9 @@
     "@mongodb-js/eslint-config-mongosh": "^1.0.0",
     "@mongodb-js/prettier-config-devtools": "^1.0.1",
     "@mongodb-js/tsconfig-mongosh": "^1.0.0",
-    "@mongosh/testing": "4.3.0",
     "@types/sinon-chai": "^4.0.0",
     "eslint": "^7.25.0",
-    "prettier": "^2.8.8"
+    "prettier": "^2.8.8",
+    "@mongosh/testing": "4.3.0"
   }
 }
