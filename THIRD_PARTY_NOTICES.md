@@ -166,7 +166,7 @@ Package|Version|License
 **[body-parser](#7a0002a2b6f3e70a09cdb5b88b1a505812ad18883df423a5ebcb0b8c8cf8ea09)**|2.4.0|MIT
 **[bowser](#7e460d0286b39487b80f23af29982a9014c20f7f25403c57b17994658645b78c)**|2.14.1|MIT
 **[browserslist](#3a679ad65ccac1e9fae6dd19c08b7010652331cb1dc57c1ceae76066f33b5197)**|4.28.8|MIT
-**[bson](#9cc69ddcb01af8a00434e7750d2e5d4d4e9d3b553e0d3cb96821f91f92f4ac2b)**|7.3.4|Apache-2.0
+**[bson](#bddbf1c19c2031771624108aa332cb5cc1bf1301c99e5acb93bc77c76582f14b)**|7.3.3|Apache-2.0
 **[buffer-from](#d08b5e69ef91add4f03dac1707f36962c172cf6cccaf6f9ff2ca502a5210d287)**|1.1.2|MIT
 **[buffer](#409d076f160d0351818531a7c09f5e2928335b83e3f0070a7f3e2685553efa6a)**|5.7.1|MIT
 **[buildcheck](#d7f4047f4468a9c831ee4956aac14dc829d1f6d79cd6aa556155d6d2ad5be581)**|0.0.7|MIT
@@ -350,7 +350,7 @@ Package|Version|License
 **[mongodb-crypt-library-version](#3e1d5f9567c61690518d3cd8a3523c8be420f056599efc3adce11df0edbfa787)**|2.0.1|Apache-2.0
 **[mongodb-log-writer](#1f3193fb1754dacd6466b8b92ca48d621b5bfae81afa8459a351ef78d3cf12c8)**|3.0.4|Apache-2.0
 **[mongodb-ns](#9658ed4c4d2d38de9ce3cef33fe9341cfa97429730fc4a4638828d4e5b74b329)**|3.2.1|Apache-2.0
-**[mongodb](#93d611e97e6de2862e3bc04e3817cdecbb654d0aaf4d079597b78fc5780af7e5)**|7.10.0|Apache-2.0
+**[mongodb](#2b6d1321e5706f8de316a1b3f659dfd6e492d154443936866c044e7ac313d9c5)**|7.5.0|Apache-2.0
 **[ms](#0a987b2f79ff37005e452a5afa7dacd3042061a7077054d2ba9cabacd88506d2)**|2.1.2|MIT
 **[ms](#2083576c5af8054927640b4788059806d07e250a26066c9ccb2d928394fb9226)**|2.1.3|MIT
 **[nan](#5007ce5fab0ecba53610a8ffb04600f0e486fdb6c7f3d7822a6796b17d29f598)**|2.24.0|MIT
@@ -20755,8 +20755,8 @@ License files:
       
 
 
-<a id="9cc69ddcb01af8a00434e7750d2e5d4d4e9d3b553e0d3cb96821f91f92f4ac2b"></a>
-### [bson](https://www.npmjs.com/package/bson) (version 7.3.4)
+<a id="bddbf1c19c2031771624108aa332cb5cc1bf1301c99e5acb93bc77c76582f14b"></a>
+### [bson](https://www.npmjs.com/package/bson) (version 7.3.3)
 License tags: Apache-2.0
 
 License files:
@@ -29004,8 +29004,8 @@ License files:
       
 
 
-<a id="93d611e97e6de2862e3bc04e3817cdecbb654d0aaf4d079597b78fc5780af7e5"></a>
-### [mongodb](https://www.npmjs.com/package/mongodb) (version 7.10.0)
+<a id="2b6d1321e5706f8de316a1b3f659dfd6e492d154443936866c044e7ac313d9c5"></a>
+### [mongodb](https://www.npmjs.com/package/mongodb) (version 7.5.0)
 License tags: Apache-2.0
 
 License files:

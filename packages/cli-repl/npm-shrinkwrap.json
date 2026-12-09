@@ -1865,7 +1865,7 @@
         "@mongodb-js/tsconfig-mongosh": "^1.0.0",
         "@types/yargs-parser": "^21.0.3",
         "eslint": "^7.25.0",
-        "mongodb": "^7.10.0",
+        "mongodb": "^7.5.0",
         "prettier": "^2.8.8"
       },
       "engines": {
@@ -2054,7 +2054,7 @@
         "@mongosh/errors": "2.6.0",
         "@mongosh/shell-bson": "3.2.0",
         "bson": "^7.3.1",
-        "mongodb": "^7.10.0",
+        "mongodb": "^7.5.0",
         "mongodb-connection-string-url": "^7.0.2"
       },
       "devDependencies": {
@@ -2081,7 +2081,7 @@
         "@mongosh/service-provider-core": "5.6.2",
         "@mongosh/types": "^5.4.2",
         "gcp-metadata": "^7.0.1",
-        "mongodb": "^7.10.0",
+        "mongodb": "^7.5.0",
         "mongodb-connection-string-url": "^7.0.2",
         "socks": "^2.8.3"
       },
@@ -2128,7 +2128,7 @@
         "@types/babel__core": "^7.20.5",
         "bson": "^7.3.1",
         "eslint": "^7.25.0",
-        "mongodb": "^7.10.0",
+        "mongodb": "^7.5.0",
         "prettier": "^2.8.8",
         "semver": "^7.5.3"
       },
@@ -2191,7 +2191,7 @@
         "bson": "^7.3.1",
         "cross-spawn": "^7.1.2",
         "escape-string-regexp": "^4.0.0",
-        "tar": "^8.1.5",
+        "tar": "^8.0.0",
         "zod": "^4.6.7"
       },
       "devDependencies": {
@@ -2221,7 +2221,7 @@
         "@mongodb-js/prettier-config-devtools": "^1.0.1",
         "@mongodb-js/tsconfig-mongosh": "^1.0.0",
         "eslint": "^7.25.0",
-        "mongodb": "^7.10.0",
+        "mongodb": "^7.5.0",
         "prettier": "^2.8.8"
       },
       "engines": {
@@ -3482,9 +3482,9 @@
       }
     },
     "node_modules/bson": {
-      "version": "7.3.4",
-      "resolved": "https://registry.npmjs.org/bson/-/bson-7.3.4.tgz",
-      "integrity": "sha512-eb33j2Ha6xgygjJ8bhI3sYaI9cLAbSaopZLRJQ5/rxk32XyBSoVVcbeHIzVGJx1SyQpyyoElkoEZgQrg+RVVoA==",
+      "version": "7.3.3",
+      "resolved": "https://registry.npmjs.org/bson/-/bson-7.3.3.tgz",
+      "integrity": "sha512-oz3LwE3qGEhTCSyhzQRLY3Bj1NLOsjFMf6tcmY5J8M+3R7EVcmoBfSHWvjUK3yXCLDUsGpIuB3aQL4nDZ1EV/g==",
       "license": "Apache-2.0",
       "engines": {
         "node": ">=20.19.0"
@@ -5858,14 +5858,14 @@
       "license": "MIT"
     },
     "node_modules/mongodb": {
-      "version": "7.10.0",
-      "resolved": "https://registry.npmjs.org/mongodb/-/mongodb-7.10.0.tgz",
-      "integrity": "sha512-BQuCo2KC+3iqWKYDJNMX3m/v5brHryW8HFzNLhZ0JVhfAxmAYd9n7bnFrbUj01vhQB6jc3EibillgxioT9ruxw==",
+      "version": "7.5.0",
+      "resolved": "https://registry.npmjs.org/mongodb/-/mongodb-7.5.0.tgz",
+      "integrity": "sha512-5FnrEDLnvp6ycUOGLNLLU33BfCx2qmp2mJjGPDwKLruYsVzXVSK5fsGpoDXvsXJwBfBsD7ebMRdawbDxC2814g==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@mongodb-js/saslprep": "^1.5.0",
-        "bson": "^7.3.4",
-        "mongodb-connection-string-url": "^7.0.2"
+        "@mongodb-js/saslprep": "^1.4.11",
+        "bson": "^7.2.0",
+        "mongodb-connection-string-url": "^7.0.1"
       },
       "engines": {
         "node": ">=20.19.0"
