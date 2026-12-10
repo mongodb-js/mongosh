@@ -12,4 +12,14 @@ ignore:
         reason: "js-beautify only operates on trusted user input in mongosh"
         expires: 2027-04-06T00:00:00.000Z
         created: 2026-10-23T00:00:00.000Z
+  CVE-2026-126837:
+    - '*':
+        reason: "SRV host validation in mongodb driver: fixed only in >=7.8.0 which requires server >=4.4; awaiting 7.5.x backport to keep 4.2 support (MONGOSH-3876)"
+        expires: 2026-12-17T00:00:00.000Z
+        created: 2026-12-10T00:00:00.000Z
+  CVE-2026-119179:
+    - '*':
+        reason: "timeoutMS pool desync in mongodb driver: fixed only in >=7.8.0 which requires server >=4.4; mongosh does not expose timeoutMS; awaiting 7.5.x backport (MONGOSH-3876)"
+        expires: 2026-12-17T00:00:00.000Z
+        created: 2026-12-10T00:00:00.000Z
 patch: {}
