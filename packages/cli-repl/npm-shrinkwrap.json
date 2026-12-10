@@ -1,32 +1,32 @@
 {
   "name": "@mongosh/cli-repl",
-  "version": "2.14.3",
+  "version": "2.14.4",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@mongosh/cli-repl",
-      "version": "2.14.3",
+      "version": "2.14.4",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongodb-js/device-id": "^0.4.13",
         "@mongodb-js/devtools-proxy-support": "^0.7.29",
         "@mongodb-js/get-os-info": "^0.7.0",
         "@mongodb-js/mongodb-redact": "^1.4.19",
-        "@mongosh/arg-parser": "^5.6.3",
-        "@mongosh/autocomplete": "^5.9.12",
-        "@mongosh/editor": "^5.9.12",
+        "@mongosh/arg-parser": "^5.6.5",
+        "@mongosh/autocomplete": "^5.9.14",
+        "@mongosh/editor": "^5.9.14",
         "@mongosh/errors": "^2.6.0",
         "@mongosh/history": "^2.6.0",
         "@mongosh/i18n": "^2.26.0",
         "@mongosh/js-multiline-to-singleline": "^2.6.0",
-        "@mongosh/logging": "^5.4.4",
-        "@mongosh/service-provider-core": "^5.6.2",
-        "@mongosh/service-provider-node-driver": "^5.6.12",
-        "@mongosh/shell-api": "^5.9.12",
-        "@mongosh/shell-evaluator": "^5.9.12",
-        "@mongosh/snippet-manager": "^5.9.12",
-        "@mongosh/types": "^5.4.2",
+        "@mongosh/logging": "^5.4.6",
+        "@mongosh/service-provider-core": "^5.6.4",
+        "@mongosh/service-provider-node-driver": "^5.6.14",
+        "@mongosh/shell-api": "^5.9.14",
+        "@mongosh/shell-evaluator": "^5.9.14",
+        "@mongosh/snippet-manager": "^5.9.14",
+        "@mongosh/types": "^5.4.4",
         "acorn": "^8.8.1",
         "acorn-class-fields": "^1.0.0",
         "acorn-numeric-separator": "^0.3.6",
@@ -1850,7 +1850,7 @@
     },
     "node_modules/@mongosh/arg-parser": {
       "name": "@mongosh/arg-parser",
-      "version": "5.6.3",
+      "version": "5.6.5",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongosh/errors": "2.6.0",
@@ -1904,12 +1904,12 @@
     },
     "node_modules/@mongosh/autocomplete": {
       "name": "@mongosh/autocomplete",
-      "version": "5.9.12",
+      "version": "5.9.14",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongodb-js/mongodb-constants": "^0.33.0",
         "@mongodb-js/mongodb-ts-autocomplete": "^0.9.2",
-        "@mongosh/shell-api": "^5.9.12",
+        "@mongosh/shell-api": "^5.9.14",
         "semver": "^7.5.4"
       },
       "devDependencies": {
@@ -1926,13 +1926,13 @@
     },
     "node_modules/@mongosh/editor": {
       "name": "@mongosh/editor",
-      "version": "5.9.12",
+      "version": "5.9.14",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongosh/js-multiline-to-singleline": "2.6.0",
-        "@mongosh/shell-api": "^5.9.12",
-        "@mongosh/shell-evaluator": "^5.9.12",
-        "@mongosh/types": "^5.4.2",
+        "@mongosh/shell-api": "^5.9.14",
+        "@mongosh/shell-evaluator": "^5.9.14",
+        "@mongosh/types": "^5.4.4",
         "bson": "^7.3.1",
         "js-beautify": "^2.0.3"
       },
@@ -2024,12 +2024,12 @@
     },
     "node_modules/@mongosh/logging": {
       "name": "@mongosh/logging",
-      "version": "5.4.4",
+      "version": "5.4.6",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongodb-js/devtools-connect": "^5.0.13",
         "@mongodb-js/mongodb-redact": "^1.4.19",
-        "@mongosh/types": "^5.4.2",
+        "@mongosh/types": "^5.4.4",
         "mongodb-log-writer": "^3.0.4"
       },
       "devDependencies": {
@@ -2047,7 +2047,7 @@
     },
     "node_modules/@mongosh/service-provider-core": {
       "name": "@mongosh/service-provider-core",
-      "version": "5.6.2",
+      "version": "5.6.4",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongodb-js/mongodb-build-info": "^1.9.19",
@@ -2070,7 +2070,7 @@
     },
     "node_modules/@mongosh/service-provider-node-driver": {
       "name": "@mongosh/service-provider-node-driver",
-      "version": "5.6.12",
+      "version": "5.6.14",
       "license": "Apache-2.0",
       "dependencies": {
         "@aws-sdk/credential-providers": "^3.1009.0",
@@ -2078,8 +2078,8 @@
         "@mongodb-js/mongodb-build-info": "^1.9.19",
         "@mongodb-js/oidc-plugin": "^2.2.1",
         "@mongosh/errors": "2.6.0",
-        "@mongosh/service-provider-core": "5.6.2",
-        "@mongosh/types": "^5.4.2",
+        "@mongosh/service-provider-core": "5.6.4",
+        "@mongosh/types": "^5.4.4",
         "gcp-metadata": "^7.0.1",
         "mongodb": "^7.5.0",
         "mongodb-connection-string-url": "^7.0.2",
@@ -2089,7 +2089,7 @@
         "@mongodb-js/eslint-config-mongosh": "^1.0.0",
         "@mongodb-js/prettier-config-devtools": "^1.0.1",
         "@mongodb-js/tsconfig-mongosh": "^1.0.0",
-        "@mongosh/testing": "4.3.0",
+        "@mongosh/testing": "4.5.0",
         "@types/sinon-chai": "^4.0.0",
         "eslint": "^7.25.0",
         "prettier": "^2.8.8"
@@ -2104,15 +2104,15 @@
     },
     "node_modules/@mongosh/shell-api": {
       "name": "@mongosh/shell-api",
-      "version": "5.9.12",
+      "version": "5.9.14",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongodb-js/mongodb-redact": "^1.4.19",
         "@mongodb-js/mongodb-schema": "^12.7.2",
-        "@mongosh/arg-parser": "^5.6.3",
+        "@mongosh/arg-parser": "^5.6.5",
         "@mongosh/errors": "2.6.0",
         "@mongosh/i18n": "^2.26.0",
-        "@mongosh/service-provider-core": "5.6.2",
+        "@mongosh/service-provider-core": "5.6.4",
         "@mongosh/shell-bson": "3.2.0"
       },
       "devDependencies": {
@@ -2123,8 +2123,8 @@
         "@mongodb-js/mongodb-ts-autocomplete": "^0.9.2",
         "@mongodb-js/prettier-config-devtools": "^1.0.1",
         "@mongodb-js/tsconfig-mongosh": "^1.0.0",
-        "@mongosh/testing": "4.3.0",
-        "@mongosh/types": "^5.4.2",
+        "@mongosh/testing": "4.5.0",
+        "@mongosh/types": "^5.4.4",
         "@types/babel__core": "^7.20.5",
         "bson": "^7.3.1",
         "eslint": "^7.25.0",
@@ -2160,18 +2160,18 @@
     },
     "node_modules/@mongosh/shell-evaluator": {
       "name": "@mongosh/shell-evaluator",
-      "version": "5.9.12",
+      "version": "5.9.14",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongodb-js/mongodb-redact": "^1.4.19",
         "@mongosh/async-rewriter2": "2.6.0",
-        "@mongosh/shell-api": "^5.9.12"
+        "@mongosh/shell-api": "^5.9.14"
       },
       "devDependencies": {
         "@mongodb-js/eslint-config-mongosh": "^1.0.0",
         "@mongodb-js/prettier-config-devtools": "^1.0.1",
         "@mongodb-js/tsconfig-mongosh": "^1.0.0",
-        "@mongosh/types": "^5.4.2",
+        "@mongosh/types": "^5.4.4",
         "@types/sinon-chai": "^4.0.0",
         "eslint": "^7.25.0",
         "prettier": "^2.8.8"
@@ -2182,16 +2182,16 @@
     },
     "node_modules/@mongosh/snippet-manager": {
       "name": "@mongosh/snippet-manager",
-      "version": "5.9.12",
+      "version": "5.9.14",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongosh/errors": "2.6.0",
-        "@mongosh/shell-api": "^5.9.12",
-        "@mongosh/types": "^5.4.2",
+        "@mongosh/shell-api": "^5.9.14",
+        "@mongosh/types": "^5.4.4",
         "bson": "^7.3.1",
         "cross-spawn": "^7.1.2",
         "escape-string-regexp": "^4.0.0",
-        "tar": "^8.0.0",
+        "tar": "^8.1.5",
         "zod": "^4.6.7"
       },
       "devDependencies": {
@@ -2199,7 +2199,7 @@
         "@mongodb-js/eslint-config-mongosh": "^1.0.0",
         "@mongodb-js/prettier-config-devtools": "^1.0.1",
         "@mongodb-js/tsconfig-mongosh": "^1.0.0",
-        "@mongosh/testing": "4.3.0",
+        "@mongosh/testing": "4.5.0",
         "@types/cross-spawn": "^6.0.6",
         "eslint": "^7.25.0",
         "nanobus": "^4.5.0",
@@ -2211,7 +2211,7 @@
     },
     "node_modules/@mongosh/types": {
       "name": "@mongosh/types",
-      "version": "5.4.2",
+      "version": "5.4.4",
       "license": "Apache-2.0",
       "dependencies": {
         "@mongodb-js/devtools-connect": "^5.0.13"
