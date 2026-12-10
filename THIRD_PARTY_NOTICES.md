@@ -73,22 +73,22 @@ Package|Version|License
 **[@jridgewell/resolve-uri](#f356bc3bb9c04f5fe4e387a4eea4e74125aae03bb50f846d956d7d986d200f50)**|3.1.0|MIT
 **[@jridgewell/sourcemap-codec](#7b2141e6a44d38d8458ddcb163c26ab65d5782f6c25465b1954182593dd0c2c4)**|1.5.0|MIT
 **[@jridgewell/trace-mapping](#91e8c3876d1a4a45325d07fc54b56da3fc5c648567d07f46e1793c6899c6345a)**|0.3.31|MIT
-**[@mongosh/arg-parser](#36196ac4220ba632d890b8bd923414d5389d88eea942f18e071b57ad5e1564c8)**|5.6.3|Apache-2.0
+**[@mongosh/arg-parser](#297979a997e0cf35f02f165547012af32c575a485f7bddfe504142ad3bc5397d)**|5.6.5|Apache-2.0
 **[@mongosh/async-rewriter2](#9f1275a6f3b1138c93586f6de1fdd83ee75574f5f6a7d433a79370c6ace809bf)**|2.6.0|Apache-2.0
-**[@mongosh/autocomplete](#fd4136e1f721f40024b36a45b563ec2a0c6b332201570e56b25d33badbf0aff9)**|5.9.12|Apache-2.0
-**[@mongosh/editor](#e395d5e48fdd4d3ce7b1ac8d07b55d833649ebd3e4010fc2e5a1cb01ac5c23eb)**|5.9.12|Apache-2.0
+**[@mongosh/autocomplete](#5511358d775d579942af6b495907c8cf5a4b0f9b509b73e7658e9dacd8ce0bc4)**|5.9.14|Apache-2.0
+**[@mongosh/editor](#bce86785ed9c882bd47f4a46232956ec8b965cd0dfb14d3800f347872e4b6185)**|5.9.14|Apache-2.0
 **[@mongosh/errors](#0b02a08f032679fbd1f60c15c88c78b8a61e8173602b005007fd6af733b32d28)**|2.6.0|Apache-2.0
 **[@mongosh/history](#3b436195e3a20be3ec9fd2f8d3a166b224030e410401123db5178341073873e7)**|2.6.1|Apache-2.0
 **[@mongosh/i18n](#f12cd1cfbf155e192cc9decd056b058cd67439f9cfc534fdbb40e8d5e8c3f81e)**|2.26.0|Apache-2.0
 **[@mongosh/js-multiline-to-singleline](#fa5250f7083663f72deb7196844c629c01f783fe7dac62b36c0b6d4316183bc2)**|2.6.0|Apache-2.0
-**[@mongosh/logging](#ce097095849c95547d0aa59bc0bf910a1020bf4bb5727e9dcb1cc1097616c207)**|5.4.4|Apache-2.0
-**[@mongosh/service-provider-core](#7eff29db17f422f8c8dc110ef51037f59696bc104cd9e714d1ef376ffbcd288a)**|5.6.2|Apache-2.0
-**[@mongosh/service-provider-node-driver](#b2dd056fcc29cf530596491248336b27cda395af72021271d5d1de4b29fc1f94)**|5.6.12|Apache-2.0
-**[@mongosh/shell-api](#5529eddc7da6c1d27ca689a8d5891698f93b863fdec51eabeb7d40d98bd2fe64)**|5.9.12|Apache-2.0
+**[@mongosh/logging](#f2821a38918ee005c528f6b85fabb5c83529616145d9addf8cec49be21b0d735)**|5.4.6|Apache-2.0
+**[@mongosh/service-provider-core](#d76075cfb6cd26e81638810afe14b4443e52c010941351389b104f857adece6b)**|5.6.4|Apache-2.0
+**[@mongosh/service-provider-node-driver](#30d40575c8d6e4d3fbf96521d82300f3c48fd645a5edf89ced2a810d37e664de)**|5.6.14|Apache-2.0
+**[@mongosh/shell-api](#37976da885c284d994d85af0fcb865f349bb420a770f13f808bcee9fd8b46360)**|5.9.14|Apache-2.0
 **[@mongosh/shell-bson](#fb23e234d48c9bc4fea16649da552915c338973a8507a437b14706cf7ef89071)**|3.2.0|Apache-2.0
-**[@mongosh/shell-evaluator](#9775a3df6323ea5aa693b06ef3acce30cce79dc3b4c68bfc05d3b73a3a6584fe)**|5.9.12|Apache-2.0
-**[@mongosh/snippet-manager](#876e06101bc139fc195de0425900a919038a6b558e697989fd47d7229b71fc1c)**|5.9.12|Apache-2.0
-**[@mongosh/types](#5b9b62c2150cc3c5567abe571042bdf4fc98095abc41ccdfce793ee8829c8ebc)**|5.4.2|Apache-2.0
+**[@mongosh/shell-evaluator](#f043ac1d61c906c8c6cef4c11f1037223c1887697354fd16aff4201a2ee4c712)**|5.9.14|Apache-2.0
+**[@mongosh/snippet-manager](#bce9de6078b8742f859c0b3e2fa00be4282295ae9978aad3134d0b5ff66a9bcc)**|5.9.14|Apache-2.0
+**[@mongosh/types](#17dacf31fbc3b8e52ef4f24fa6834a9de818740fe9ca323eb9b340eba66cb5d8)**|5.4.4|Apache-2.0
 **[@one-ini/wasm](#0c31a87f2a13d13824ead0f9739ac0d1c7a246820fce8a7b3a24d246e753dd4d)**|0.2.1|MIT
 **[@smithy/config-resolver](#4bb80518d822d84d79eac09ea6b4635b27400c8173b7e643ed4ec86f14aefc5a)**|4.4.13|Apache-2.0
 **[@smithy/core](#fbd31b429f8b33acdbc68b12aeff93153c46c8ff773472761df4e771385f78bc)**|3.35.1|Apache-2.0
@@ -7696,8 +7696,8 @@ License files:
       
 
 
-<a id="36196ac4220ba632d890b8bd923414d5389d88eea942f18e071b57ad5e1564c8"></a>
-### [@mongosh/arg-parser](https://www.npmjs.com/package/@mongosh/arg-parser) (version 5.6.3)
+<a id="297979a997e0cf35f02f165547012af32c575a485f7bddfe504142ad3bc5397d"></a>
+### [@mongosh/arg-parser](https://www.npmjs.com/package/@mongosh/arg-parser) (version 5.6.5)
 License tags: Apache-2.0
 
 License files:
@@ -8117,13 +8117,13 @@ License files:
          limitations under the License.
 
 
-<a id="fd4136e1f721f40024b36a45b563ec2a0c6b332201570e56b25d33badbf0aff9"></a>
-### [@mongosh/autocomplete](https://www.npmjs.com/package/@mongosh/autocomplete) (version 5.9.12)
+<a id="5511358d775d579942af6b495907c8cf5a4b0f9b509b73e7658e9dacd8ce0bc4"></a>
+### [@mongosh/autocomplete](https://www.npmjs.com/package/@mongosh/autocomplete) (version 5.9.14)
 License tags: Apache-2.0
 
 
-<a id="e395d5e48fdd4d3ce7b1ac8d07b55d833649ebd3e4010fc2e5a1cb01ac5c23eb"></a>
-### [@mongosh/editor](https://www.npmjs.com/package/@mongosh/editor) (version 5.9.12)
+<a id="bce86785ed9c882bd47f4a46232956ec8b965cd0dfb14d3800f347872e4b6185"></a>
+### [@mongosh/editor](https://www.npmjs.com/package/@mongosh/editor) (version 5.9.14)
 License tags: Apache-2.0
 
 License files:
@@ -9174,8 +9174,8 @@ License files:
          limitations under the License.
 
 
-<a id="ce097095849c95547d0aa59bc0bf910a1020bf4bb5727e9dcb1cc1097616c207"></a>
-### [@mongosh/logging](https://www.npmjs.com/package/@mongosh/logging) (version 5.4.4)
+<a id="f2821a38918ee005c528f6b85fabb5c83529616145d9addf8cec49be21b0d735"></a>
+### [@mongosh/logging](https://www.npmjs.com/package/@mongosh/logging) (version 5.4.6)
 License tags: Apache-2.0
 
 License files:
@@ -9386,8 +9386,8 @@ License files:
       
 
 
-<a id="7eff29db17f422f8c8dc110ef51037f59696bc104cd9e714d1ef376ffbcd288a"></a>
-### [@mongosh/service-provider-core](https://www.npmjs.com/package/@mongosh/service-provider-core) (version 5.6.2)
+<a id="d76075cfb6cd26e81638810afe14b4443e52c010941351389b104f857adece6b"></a>
+### [@mongosh/service-provider-core](https://www.npmjs.com/package/@mongosh/service-provider-core) (version 5.6.4)
 License tags: Apache-2.0
 
 License files:
@@ -9596,8 +9596,8 @@ License files:
          limitations under the License.
 
 
-<a id="b2dd056fcc29cf530596491248336b27cda395af72021271d5d1de4b29fc1f94"></a>
-### [@mongosh/service-provider-node-driver](https://www.npmjs.com/package/@mongosh/service-provider-node-driver) (version 5.6.12)
+<a id="30d40575c8d6e4d3fbf96521d82300f3c48fd645a5edf89ced2a810d37e664de"></a>
+### [@mongosh/service-provider-node-driver](https://www.npmjs.com/package/@mongosh/service-provider-node-driver) (version 5.6.14)
 License tags: Apache-2.0
 
 License files:
@@ -9806,8 +9806,8 @@ License files:
          limitations under the License.
 
 
-<a id="5529eddc7da6c1d27ca689a8d5891698f93b863fdec51eabeb7d40d98bd2fe64"></a>
-### [@mongosh/shell-api](https://www.npmjs.com/package/@mongosh/shell-api) (version 5.9.12)
+<a id="37976da885c284d994d85af0fcb865f349bb420a770f13f808bcee9fd8b46360"></a>
+### [@mongosh/shell-api](https://www.npmjs.com/package/@mongosh/shell-api) (version 5.9.14)
 License tags: Apache-2.0
 
 License files:
@@ -10021,8 +10021,8 @@ License files:
 License tags: Apache-2.0
 
 
-<a id="9775a3df6323ea5aa693b06ef3acce30cce79dc3b4c68bfc05d3b73a3a6584fe"></a>
-### [@mongosh/shell-evaluator](https://www.npmjs.com/package/@mongosh/shell-evaluator) (version 5.9.12)
+<a id="f043ac1d61c906c8c6cef4c11f1037223c1887697354fd16aff4201a2ee4c712"></a>
+### [@mongosh/shell-evaluator](https://www.npmjs.com/package/@mongosh/shell-evaluator) (version 5.9.14)
 License tags: Apache-2.0
 
 License files:
@@ -10232,8 +10232,8 @@ License files:
          limitations under the License.
 
 
-<a id="876e06101bc139fc195de0425900a919038a6b558e697989fd47d7229b71fc1c"></a>
-### [@mongosh/snippet-manager](https://www.npmjs.com/package/@mongosh/snippet-manager) (version 5.9.12)
+<a id="bce9de6078b8742f859c0b3e2fa00be4282295ae9978aad3134d0b5ff66a9bcc"></a>
+### [@mongosh/snippet-manager](https://www.npmjs.com/package/@mongosh/snippet-manager) (version 5.9.14)
 License tags: Apache-2.0
 
 License files:
@@ -10442,8 +10442,8 @@ License files:
          limitations under the License.
 
 
-<a id="5b9b62c2150cc3c5567abe571042bdf4fc98095abc41ccdfce793ee8829c8ebc"></a>
-### [@mongosh/types](https://www.npmjs.com/package/@mongosh/types) (version 5.4.2)
+<a id="17dacf31fbc3b8e52ef4f24fa6834a9de818740fe9ca323eb9b340eba66cb5d8"></a>
+### [@mongosh/types](https://www.npmjs.com/package/@mongosh/types) (version 5.4.4)
 License tags: Apache-2.0
 
 
