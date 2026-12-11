@@ -34,6 +34,7 @@ import type { ReadStream, WriteStream } from 'tty';
 import { callbackify, promisify } from 'util';
 import stripAnsi from 'strip-ansi';
 import * as asyncRepl from './async-repl';
+import { setupAtlas } from './atlas/atlas';
 import type { StyleDefinition } from './clr';
 import clr from './clr';
 import { MONGOSH_WIKI, TELEMETRY_GREETING_MESSAGE } from './constants';
@@ -172,6 +173,9 @@ class MongoshNodeRepl implements EvaluationListener {
   ioProvider: MongoshIOProvider;
   onClearCommand?: EvaluationListener['onClearCommand'];
   insideAutoCompleteOrGetPrompt: boolean;
+  // Set once the `atlas` global exists; completes `atlas.<command>` chains.
+  // eslint-disable-next-line @typescript-eslint/require-await
+  completeAtlas: (text: string) => Promise<string[]> = async () => [];
   inspectCompact: number | boolean = 0;
   inspectDepth = 0;
   started = false;
@@ -404,6 +408,20 @@ class MongoshNodeRepl implements EvaluationListener {
 
     await this.finishInitializingNodeRepl();
     instanceState.setCtx(context);
+    this.completeAtlas = setupAtlas(context, {
+      interrupted: instanceState.interrupted,
+      isTelemetryEnabled: async () =>
+        !!(await this.getConfig('enableTelemetry')),
+      // Counted like shell-api methods, e.g. `Atlas.clusters.create` in the session's commands.
+      onCall: (method) =>
+        this.bus.emit('mongosh:api-call', {
+          class: 'Atlas',
+          method,
+          deprecated: false,
+          isAsync: true,
+          callDepth: 0,
+        }),
+    });
 
     this.setupHistoryCommand();
 
@@ -488,6 +506,13 @@ class MongoshNodeRepl implements EvaluationListener {
     const innerCompleter = async (
       text: string
     ): Promise<[string[], string]> => {
+      // The `atlas` global is a Proxy, which neither the Node.js REPL completer
+      // nor the type-based mongosh completer can see into.
+      const atlasResults = await this.completeAtlas(text);
+      if (atlasResults.length > 0) {
+        return [atlasResults, text];
+      }
+
       // Merge the results from the repl completer and the mongosh completer.
       const [
         [replResults, replOrig],
