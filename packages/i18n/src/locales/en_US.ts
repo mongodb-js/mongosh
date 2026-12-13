@@ -1491,7 +1491,7 @@ const translations: Catalog = {
               description:
                 'Removes one or more privileges from a role on the current database.',
               example:
-                'db.revokeRolesFromRole( "<rolename>", [ <privileges> ], { <writeConcern> } )',
+                'db.revokePrivilegesFromRole( "<rolename>", [ <privileges> ], { <writeConcern> } )',
             },
             getRole: {
               link: 'https://mongodb.com/docs/manual/reference/method/db.getRole',
