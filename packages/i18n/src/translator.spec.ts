@@ -56,7 +56,7 @@ describe('Translator', function () {
         ).to.include('Calculates');
       });
 
-      it('returns the corrected descriptions for role revocation methods', function () {
+      it('return the corrected descriptions for role revocation methods', function () {
         // Check each affected catalog entry through the API-help translator.
         const descriptions = [
           {
@@ -76,8 +76,10 @@ describe('Translator', function () {
           },
         ];
 
+        expect(descriptions).to.have.lengthOf(3);
+
         for (const { key, expected } of descriptions) {
-          expect(translator.translateApiHelp(key)).to.include(expected);
+          expect(translator.translateApiHelp(key)).to.equal(expected);
         }
       });
     });
