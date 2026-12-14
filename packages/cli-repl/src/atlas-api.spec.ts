@@ -17,6 +17,13 @@ const CREATE_CLUSTER: Operation = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 
+const op = (overrides: Partial<Operation>): Operation => ({
+  ...CREATE_CLUSTER,
+  method: 'GET',
+  query: [],
+  ...overrides,
+});
+
 describe('AtlasApi', function () {
   let fetch: sinon.SinonStub;
   let atlas: any;
@@ -33,12 +40,35 @@ describe('AtlasApi', function () {
       fetch,
       clientId: 'id',
       clientSecret: 'secret',
-      operations: [CREATE_CLUSTER],
+      operations: [
+        CREATE_CLUSTER,
+        op({
+          tag: 'monitoringAndLogs',
+          name: 'getProcessMeasurements',
+          path: '/api/atlas/v2/groups/{groupId}/processes/{processId}/measurements',
+          query: ['m'],
+        }),
+        op({
+          tag: 'federatedAuthentication',
+          name: 'getIdentityProviderMetadata',
+          path: '/api/atlas/v2/metadata.xml',
+        }),
+        op({
+          tag: 'monitoringAndLogs',
+          name: 'downloadClusterLog',
+          path: '/api/atlas/v2/logs.gz',
+          format: 'gzip',
+        }),
+      ],
     });
   });
 
   it('exposes operations as plain objects so the REPL can complete them', function () {
-    expect(Object.keys(atlas)).to.deep.equal(['clusters']);
+    expect(Object.keys(atlas)).to.deep.equal([
+      'clusters',
+      'monitoringAndLogs',
+      'federatedAuthentication',
+    ]);
     expect(Object.keys(atlas.clusters)).to.deep.equal(['createCluster']);
   });
 
@@ -72,6 +102,63 @@ describe('AtlasApi', function () {
     expect(err.message).to.equal('GROUP_NOT_FOUND: No group g1.');
   });
 
+  it('repeats array query parameters', async function () {
+    await atlas.monitoringAndLogs.getProcessMeasurements({
+      groupId: 'g1',
+      processId: 'p1',
+      m: ['CONNECTIONS', 'OPCOUNTER_CMD'],
+    });
+    expect(fetch.lastCall.args[0]).to.equal(
+      'https://cloud.mongodb.com/api/atlas/v2/groups/g1/processes/p1/measurements?m=CONNECTIONS&m=OPCOUNTER_CMD'
+    );
+  });
+
+  it('returns a body that is not JSON as text', async function () {
+    fetch.callsFake(() =>
+      Promise.resolve(new Response('<md:EntityDescriptor/>'))
+    );
+    expect(
+      await atlas.federatedAuthentication.getIdentityProviderMetadata()
+    ).to.equal('<md:EntityDescriptor/>');
+  });
+
+  it('accepts and returns gzip downloads as a Buffer', async function () {
+    fetch.callsFake(() =>
+      Promise.resolve(new Response(new Uint8Array([0x1f, 0x8b])))
+    );
+    const result = await atlas.monitoringAndLogs.downloadClusterLog();
+    expect(fetch.lastCall.args[1].headers.accept).to.equal(
+      'application/vnd.atlas.2024-10-23+gzip'
+    );
+    expect(Buffer.isBuffer(result)).to.equal(true);
+    expect([...result]).to.deep.equal([0x1f, 0x8b]);
+  });
+
+  it('keeps the HTTP status when an error body is not JSON', async function () {
+    fetch.callsFake(() =>
+      Promise.resolve(new Response('<html>Bad Gateway</html>', { status: 502 }))
+    );
+    const err = await atlas.clusters
+      .createCluster({ groupId: 'g1' }, {})
+      .catch((e: Error) => e);
+    expect(err.message).to.equal('502: <html>Bad Gateway</html>');
+    expect(err.status).to.equal(502);
+  });
+
+  it('reports the login status when the token endpoint does not answer with JSON', async function () {
+    fetch
+      .withArgs('https://cloud.mongodb.com/api/oauth/token')
+      .callsFake(() =>
+        Promise.resolve(new Response('<html>Forbidden</html>', { status: 403 }))
+      );
+    const err = await atlas.clusters
+      .createCluster({ groupId: 'g1' }, {})
+      .catch((e: Error) => e);
+    expect(err.message).to.equal(
+      'Atlas login failed: 403 <html>Forbidden</html>'
+    );
+  });
+
   it('ships the generated operations by default', function () {
     expect(OPERATIONS).to.have.length.above(500);
     expect(Object.keys(new AtlasApi().clusters)).to.include('listClusters');
@@ -79,7 +166,7 @@ describe('AtlasApi', function () {
 });
 
 describe('generate-atlas-api toOperations', function () {
-  it('picks the newest dated version and resolves shared query parameters', function () {
+  it('picks the newest dated version, resolves shared query parameters and keeps non-JSON formats', function () {
     const spec = {
       paths: {
         '/api/atlas/v2/groups/{groupId}/clusters': {
@@ -98,6 +185,25 @@ describe('generate-atlas-api toOperations', function () {
             },
             responses: { 201: {} },
           },
+          put: {
+            operationId: 'csvOnly',
+            tags: ['Clusters'],
+            responses: {
+              200: { content: { 'application/vnd.atlas.2023-01-01+csv': {} } },
+            },
+          },
+          patch: {
+            operationId: 'jsonOrCsv',
+            tags: ['Clusters'],
+            responses: {
+              200: {
+                content: {
+                  'application/vnd.atlas.2023-01-01+csv': {},
+                  'application/vnd.atlas.2023-01-01+json': {},
+                },
+              },
+            },
+          },
           get: {
             operationId: 'previewOnly',
             tags: ['Clusters'],
@@ -109,6 +215,17 @@ describe('generate-atlas-api toOperations', function () {
       },
       components: { parameters: { pretty: { name: 'pretty', in: 'query' } } },
     };
-    expect(toOperations(spec)).to.deep.equal([CREATE_CLUSTER]);
+    const csv = {
+      tag: 'clusters',
+      path: '/api/atlas/v2/groups/{groupId}/clusters',
+      query: [],
+      version: '2023-01-01',
+      summary: '',
+    };
+    expect(toOperations(spec)).to.deep.equal([
+      CREATE_CLUSTER,
+      { ...csv, name: 'csvOnly', method: 'PUT', format: 'csv' },
+      { ...csv, name: 'jsonOrCsv', method: 'PATCH' },
+    ]);
   });
 });

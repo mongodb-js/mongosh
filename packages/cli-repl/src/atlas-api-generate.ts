@@ -46,11 +46,18 @@ export function toOperations(spec: Spec): Operation[] {
       ];
       // Dated versions sort as strings. Preview-only operations are left out.
       const version = contentTypes
-        .map((t) => /vnd\.atlas\.(\d{4}-\d{2}-\d{2})\+json/.exec(t)?.[1])
+        .map((t) => /vnd\.atlas\.(\d{4}-\d{2}-\d{2})\+\w+/.exec(t)?.[1])
         .filter((v) => v !== undefined)
         .sort()
         .at(-1);
       if (!version) continue;
+      // Prefer JSON. Downloads only answer with another media type, e.g. `+csv` or `+gzip`.
+      const formats = Object.entries(op.responses ?? {})
+        .filter(([code]) => code.startsWith('2'))
+        .flatMap(([, r]) => Object.keys(r.content ?? {}))
+        .map((t) => t.split(`vnd.atlas.${version}+`)[1])
+        .filter((f) => f !== undefined);
+      const format = formats.includes('json') ? undefined : formats[0];
       const params = [...shared, ...(op.parameters ?? [])].map((p) =>
         '$ref' in p ? spec.components.parameters[p.$ref.split('/').pop()!] : p
       );
@@ -63,6 +70,7 @@ export function toOperations(spec: Spec): Operation[] {
           path: urlPath,
           query,
           version,
+          ...(format === undefined ? {} : { format }),
           summary: op.summary ?? '',
         });
       }

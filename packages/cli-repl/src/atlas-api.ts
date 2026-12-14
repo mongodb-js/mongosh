@@ -16,6 +16,7 @@ export type Operation = {
   path: string;
   query: string[];
   version: string; // e.g. 2024-08-05
+  format?: string; // The success media type when not JSON, e.g. 'csv' or 'gzip'
   summary: string;
 };
 
@@ -84,8 +85,10 @@ export class AtlasApi {
       },
       body: 'grant_type=client_credentials',
     });
-    const json: any = await res.json();
-    if (!res.ok) throw new Error(`Atlas login failed: ${JSON.stringify(json)}`);
+    // Check the status first: a proxy or gateway can answer with HTML instead of JSON.
+    const text = await res.text();
+    if (!res.ok) throw new Error(`Atlas login failed: ${res.status} ${text}`);
+    const json = JSON.parse(text);
     // Refresh a minute early so a request never carries an expired token.
     this.#token = {
       value: json.access_token,
@@ -95,7 +98,7 @@ export class AtlasApi {
   }
 
   async #call(op: Operation, params: Params = {}, body?: unknown) {
-    const contentType = `application/vnd.atlas.${op.version}+json`;
+    const mediaType = `application/vnd.atlas.${op.version}`;
     const path = op.path.replace(/\{(\w+)\}/g, (_, key: string) => {
       if (params[key] === undefined) {
         throw new Error(`Missing parameter: ${key}`);
@@ -104,27 +107,48 @@ export class AtlasApi {
     });
     const url = new URL(path, this.#baseUrl);
     for (const key of op.query) {
-      if (params[key] !== undefined) {
-        url.searchParams.set(key, String(params[key]));
+      if (params[key] === undefined) continue;
+      // Arrays repeat the parameter, e.g. `m=CONNECTIONS&m=OPCOUNTER_CMD`, like the spec's
+      // form-style query parameters expect.
+      for (const value of [params[key]].flat()) {
+        url.searchParams.append(key, String(value));
       }
     }
     const res = await this.#fetch(url.toString(), {
       method: op.method,
       headers: {
         authorization: `Bearer ${await this.#bearer()}`,
-        accept: contentType,
-        ...(body === undefined ? {} : { 'content-type': contentType }),
+        accept: `${mediaType}+${op.format ?? 'json'}`,
+        ...(body === undefined ? {} : { 'content-type': `${mediaType}+json` }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    if (res.ok && op.format === 'gzip') {
+      return Buffer.from(await res.arrayBuffer());
+    }
     const text = await res.text();
-    const json = text ? JSON.parse(text) : undefined;
+    const result = op.format === undefined ? parseBody(text) : text;
     if (!res.ok) {
+      const { errorCode, detail } = (result ?? {}) as {
+        errorCode?: string;
+        detail?: string;
+      };
       throw Object.assign(
-        new Error(`${json?.errorCode ?? res.status}: ${json?.detail ?? text}`),
-        { status: res.status, response: json }
+        new Error(`${errorCode ?? res.status}: ${detail ?? text}`),
+        { status: res.status, response: result }
       );
     }
-    return json;
+    return result;
+  }
+}
+
+// JSON, or the text itself when a body isn't JSON despite the media type, such as the XML
+// document from getIdentityProviderMetadata or an HTML error page from a proxy.
+function parseBody(text: string): unknown {
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
   }
 }
