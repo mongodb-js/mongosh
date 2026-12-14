@@ -1,82 +1,11 @@
 // Generates src/atlas-api-operations.ts from the Atlas Admin API v2 OpenAPI spec.
 // Usage: node scripts/generate-atlas-api.mts [spec-url-or-file]
 import fs from 'node:fs';
-import type { Operation } from '../src/atlas-api.ts';
+import { toOperations } from '../src/atlas-api-generate.ts';
 
 const SPEC_URL =
   'https://raw.githubusercontent.com/mongodb/openapi/main/openapi/v2.json';
 const OUT = new URL('../src/atlas-api-operations.ts', import.meta.url);
-
-// Only the parts of the OpenAPI document that the generator reads.
-type Parameter = { $ref?: string; name: string; in: string };
-type Content = { content?: Record<string, unknown> };
-type OpenApiOperation = {
-  operationId?: string;
-  'x-xgen-operation-id-override'?: string;
-  summary?: string;
-  tags?: string[];
-  parameters?: Parameter[];
-  requestBody?: Content;
-  responses?: Record<string, Content>;
-};
-type Spec = {
-  // Each path holds operations keyed by HTTP method, plus optional shared `parameters`.
-  paths: Record<string, Record<string, OpenApiOperation | Parameter[]>>;
-  components: { parameters: Record<string, Parameter> };
-};
-
-// 'Database Users' -> 'databaseUsers'
-const camel = (tag: string) =>
-  tag
-    .replace(/[^A-Za-z0-9]+(.)/g, (_, c: string) => c.toUpperCase())
-    .replace(/^./, (c) => c.toLowerCase());
-
-export function toOperations(spec: Spec): Operation[] {
-  const operations: Operation[] = [];
-  for (const [urlPath, { parameters, ...methods }] of Object.entries(
-    spec.paths
-  )) {
-    const shared = (parameters ?? []) as Parameter[];
-    for (const [method, op] of Object.entries(
-      methods as Record<string, OpenApiOperation>
-    )) {
-      if (!op.operationId) continue;
-      const contentTypes = [
-        ...Object.keys(op.requestBody?.content ?? {}),
-        ...Object.values(op.responses ?? {}).flatMap((r) =>
-          Object.keys(r.content ?? {})
-        ),
-      ];
-      // Dated versions sort as strings. Preview-only operations are left out.
-      const version = contentTypes
-        .map((t) => /vnd\.atlas\.(\d{4}-\d{2}-\d{2})\+json/.exec(t)?.[1])
-        .filter((v) => v !== undefined)
-        .sort()
-        .at(-1);
-      if (!version) continue;
-      const params = [...shared, ...(op.parameters ?? [])]
-        // Shared parameters such as pageNum are `#/components/parameters/...` references.
-        .map((p) =>
-          p.$ref ? spec.components.parameters[p.$ref.split('/').pop()!] : p
-        );
-      const query = params.filter((p) => p.in === 'query').map((p) => p.name);
-      for (const tag of op.tags ?? []) {
-        operations.push({
-          tag: camel(tag),
-          name: op['x-xgen-operation-id-override'] ?? op.operationId,
-          method: method.toUpperCase(),
-          path: urlPath,
-          query,
-          version,
-          summary: op.summary ?? '',
-        });
-      }
-    }
-  }
-  return operations.sort((a, b) =>
-    `${a.tag}.${a.name}`.localeCompare(`${b.tag}.${b.name}`)
-  );
-}
 
 async function main(source = SPEC_URL) {
   const text = /^https?:/.test(source)

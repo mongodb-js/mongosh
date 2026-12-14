@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 import { AtlasApi, type Operation } from './atlas-api';
 import { OPERATIONS } from './atlas-api-operations';
+import { toOperations } from './atlas-api-generate';
 
 const CREATE_CLUSTER: Operation = {
   tag: 'clusters',
@@ -78,14 +79,6 @@ describe('AtlasApi', function () {
 });
 
 describe('generate-atlas-api toOperations', function () {
-  let toOperations: (spec: unknown) => Operation[];
-
-  before(async function () {
-    // A variable specifier keeps tsc from rejecting the .mts extension; Node strips the types.
-    const script = '../scripts/generate-atlas-api.mts';
-    ({ toOperations } = await import(script));
-  });
-
   it('picks the newest dated version and resolves shared query parameters', function () {
     const spec = {
       paths: {
