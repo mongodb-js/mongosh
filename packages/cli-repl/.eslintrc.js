@@ -14,5 +14,14 @@ module.exports = {
         'no-console': 0,
       },
     },
+    {
+      // Node.js runs these scripts directly by stripping their types.
+      files: ['scripts/*.mts'],
+      parser: '@typescript-eslint/parser',
+      parserOptions: { sourceType: 'module', project: null },
+      rules: {
+        'no-console': 0,
+      },
+    },
   ],
 };

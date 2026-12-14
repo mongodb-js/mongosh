@@ -5,3 +5,4 @@
 **/*.nocov*
 **/*.wxs
 **/npm-shrinkwrap.json
+src/atlas-api-operations.ts

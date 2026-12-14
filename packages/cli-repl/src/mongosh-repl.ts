@@ -34,6 +34,7 @@ import type { ReadStream, WriteStream } from 'tty';
 import { callbackify, promisify } from 'util';
 import stripAnsi from 'strip-ansi';
 import * as asyncRepl from './async-repl';
+import { AtlasApi, type Fetch } from './atlas-api';
 import type { StyleDefinition } from './clr';
 import clr from './clr';
 import { MONGOSH_WIKI, TELEMETRY_GREETING_MESSAGE } from './constants';
@@ -92,6 +93,8 @@ export type MongoshIOProvider = Omit<
   ): Promise<{ contents: string; absolutePath: string }>;
   getCryptLibraryOptions(): Promise<AutoEncryptionOptions['extraOptions']>;
   bugReportErrorMessageInfo?(): string | undefined;
+  // mongosh's fetch: honors proxy settings and the system CA store.
+  fetch?(options: { includeDeviceId: boolean }): Fetch;
   getLogPath(): string | undefined;
 };
 
@@ -404,6 +407,9 @@ class MongoshNodeRepl implements EvaluationListener {
 
     await this.finishInitializingNodeRepl();
     instanceState.setCtx(context);
+    context.atlas = new AtlasApi({
+      fetch: this.ioProvider.fetch?.({ includeDeviceId: false }),
+    });
 
     this.setupHistoryCommand();
 
