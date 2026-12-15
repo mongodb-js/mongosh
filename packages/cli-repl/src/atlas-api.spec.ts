@@ -11,7 +11,6 @@ const CREATE_CLUSTER: Operation = {
   path: '/api/atlas/v2/groups/{groupId}/clusters',
   query: ['pretty'],
   version: '2024-10-23',
-  summary: 'Create One Cluster in One Project',
 };
 
 const json = (body: unknown, status = 200) =>
@@ -166,6 +165,38 @@ describe('AtlasApi', function () {
 });
 
 describe('generate-atlas-api toOperations', function () {
+  const clustersSpec = {
+    paths: {
+      '/api/atlas/v2/groups/{groupId}/clusters': {
+        post: {
+          operationId: 'createCluster',
+          tags: ['Clusters'],
+          requestBody: {
+            content: {
+              'application/vnd.atlas.2023-01-01+json': {},
+              'application/vnd.atlas.2024-10-23+json': {},
+            },
+          },
+        },
+      },
+    },
+    components: { parameters: {} },
+  };
+
+  it('keeps the pinned version while the spec still offers it', function () {
+    const [createCluster] = toOperations(clustersSpec, [
+      { ...CREATE_CLUSTER, version: '2023-01-01' },
+    ]);
+    expect(createCluster.version).to.equal('2023-01-01');
+  });
+
+  it('moves to the newest version when the pinned one is gone', function () {
+    const [createCluster] = toOperations(clustersSpec, [
+      { ...CREATE_CLUSTER, version: '2022-01-01' },
+    ]);
+    expect(createCluster.version).to.equal('2024-10-23');
+  });
+
   it('picks the newest dated version, resolves shared query parameters and keeps non-JSON formats', function () {
     const spec = {
       paths: {
@@ -173,7 +204,6 @@ describe('generate-atlas-api toOperations', function () {
           post: {
             operationId: 'createGroupCluster',
             'x-xgen-operation-id-override': 'createCluster',
-            summary: 'Create One Cluster in One Project',
             tags: ['Clusters'],
             parameters: [{ $ref: '#/components/parameters/pretty' }],
             requestBody: {
@@ -220,7 +250,6 @@ describe('generate-atlas-api toOperations', function () {
       path: '/api/atlas/v2/groups/{groupId}/clusters',
       query: [],
       version: '2023-01-01',
-      summary: '',
     };
     expect(toOperations(spec)).to.deep.equal([
       CREATE_CLUSTER,

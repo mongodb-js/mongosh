@@ -1,4 +1,4 @@
-// PoC: the Atlas Admin API through mongosh's own fetch (proxy and system CA aware).
+// The Atlas Admin API through mongosh's own fetch (proxy and system CA aware).
 // The operations are generated from the published OpenAPI spec (scripts/generate-atlas-api.mts), so
 // `atlas.clusters.listClusters({ groupId })` sends `GET /api/atlas/v2/groups/{groupId}/clusters`
 // with the API version pinned when the table was generated.
@@ -17,7 +17,6 @@ export type Operation = {
   query: string[];
   version: string; // e.g. 2024-08-05
   format?: string; // The success media type when not JSON, e.g. 'csv' or 'gzip'
-  summary: string;
 };
 
 const SYNTHETIC_PROMISE = Symbol.for('@@mongosh.syntheticPromise');

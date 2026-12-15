@@ -10,7 +10,6 @@ type Content = { content?: Record<string, unknown> };
 type OpenApiOperation = {
   operationId?: string;
   'x-xgen-operation-id-override'?: string;
-  summary?: string;
   tags?: string[];
   parameters?: ParameterOrRef[];
   requestBody?: Content;
@@ -28,7 +27,13 @@ const camel = (tag: string) =>
     .replace(/[^A-Za-z0-9]+(.)/g, (_, c: string) => c.toUpperCase())
     .replace(/^./, (c) => c.toLowerCase());
 
-export function toOperations(spec: Spec): Operation[] {
+// `pinned` is the current table. An operation keeps its version while the spec still offers
+// it, because Atlas releases a new dated version of a resource for breaking changes.
+export function toOperations(
+  spec: Spec,
+  pinned: Operation[] = []
+): Operation[] {
+  const pinnedVersions = new Map(pinned.map((op) => [op.name, op.version]));
   const operations: Operation[] = [];
   for (const [urlPath, { parameters, ...methods }] of Object.entries(
     spec.paths
@@ -38,6 +43,7 @@ export function toOperations(spec: Spec): Operation[] {
       methods as Record<string, OpenApiOperation>
     )) {
       if (!op.operationId) continue;
+      const name = op['x-xgen-operation-id-override'] ?? op.operationId;
       const contentTypes = [
         ...Object.keys(op.requestBody?.content ?? {}),
         ...Object.values(op.responses ?? {}).flatMap((r) =>
@@ -45,11 +51,15 @@ export function toOperations(spec: Spec): Operation[] {
         ),
       ];
       // Dated versions sort as strings. Preview-only operations are left out.
-      const version = contentTypes
+      const versions = contentTypes
         .map((t) => /vnd\.atlas\.(\d{4}-\d{2}-\d{2})\+\w+/.exec(t)?.[1])
         .filter((v) => v !== undefined)
-        .sort()
-        .at(-1);
+        .sort();
+      const pinnedVersion = pinnedVersions.get(name);
+      const version =
+        pinnedVersion && versions.includes(pinnedVersion)
+          ? pinnedVersion
+          : versions.at(-1);
       if (!version) continue;
       // Prefer JSON. Downloads only answer with another media type, e.g. `+csv` or `+gzip`.
       const formats = Object.entries(op.responses ?? {})
@@ -65,13 +75,12 @@ export function toOperations(spec: Spec): Operation[] {
       for (const tag of op.tags ?? []) {
         operations.push({
           tag: camel(tag),
-          name: op['x-xgen-operation-id-override'] ?? op.operationId,
+          name,
           method: method.toUpperCase(),
           path: urlPath,
           query,
           version,
           ...(format === undefined ? {} : { format }),
-          summary: op.summary ?? '',
         });
       }
     }
