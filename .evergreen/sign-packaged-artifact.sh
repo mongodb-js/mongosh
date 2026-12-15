@@ -15,6 +15,9 @@ fi
 (mkdir -p dist/ && cd dist/ && bash "$BASEDIR/retry-with-backoff.sh" curl -sSfLO --url "$(cat "$ARTIFACT_URL_FILE")")
 ls -lh dist/
 
+# Notary service URL: MACOS_NOTARY_URL env (Evergreen expansion macos_notary_url) if set, otherwise the default.
+MACOS_NOTARY_URL="${MACOS_NOTARY_URL:-https://dev.macos-notary.build.10gen.cc/api}"
+
 if [ "$(uname)" == Darwin ]; then
   # https://wiki.corp.mongodb.com/display/BUILD/How+to+use+MacOS+notary+service
   # download macnotary client
@@ -29,7 +32,7 @@ if [ "$(uname)" == Darwin ]; then
   # notarize the client
   ./darwin_arm64/macnotary \
     -f "$FILE" \
-    -m $notarymode -u https://dev.macos-notary.build.10gen.cc/api \
+    -m $notarymode -u "$MACOS_NOTARY_URL" \
     -b com.mongodb.mongosh \
     -e config/macos-entitlements.xml \
     -o "$FILE-signed.zip"
