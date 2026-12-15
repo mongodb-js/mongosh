@@ -158,6 +158,7 @@
     "configs/tsconfig-mongosh",
     "scripts/docker",
     "packages/async-rewriter-spec",
+    "packages/atlas-api",
     "packages/build",
     "packages/errors",
     "packages/history",

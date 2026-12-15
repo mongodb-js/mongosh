@@ -34,7 +34,7 @@ import type { ReadStream, WriteStream } from 'tty';
 import { callbackify, promisify } from 'util';
 import stripAnsi from 'strip-ansi';
 import * as asyncRepl from './async-repl';
-import { AtlasApi, type Fetch } from './atlas-api';
+import { AtlasApi, type Fetch } from '@mongosh/atlas-api';
 import type { StyleDefinition } from './clr';
 import clr from './clr';
 import { MONGOSH_WIKI, TELEMETRY_GREETING_MESSAGE } from './constants';

@@ -86,15 +86,18 @@ jobs:
 
       - name: Regenerate Atlas Admin API operations
         run: |
-          node packages/cli-repl/scripts/generate-atlas-api.mts
-          git add packages/cli-repl/src/atlas-api-operations.ts
+          node packages/atlas-api/scripts/generate-atlas-api.mts
+          git add packages/atlas-api/src/atlas-api-operations.ts
 
       - name: Update npm-shrinkwrap.json for release packages
         run: |
           npm run update-shrinkwrap
           git add packages/cli-repl/npm-shrinkwrap.json packages/mongosh/npm-shrinkwrap.json
 
+      # Commit whatever succeeded even if a step above failed. The failed step still
+      # fails the run, so the failure is reported.
       - name: Commit and push
+        if: ${{ !cancelled() }}
         run: |
           git commit --no-allow-empty -m "chore: update auto-generated files [skip actions]" || true
           git push

@@ -6,4 +6,4 @@
 **/*.wxs
 **/npm-shrinkwrap.json
 # Generated, one operation per line (scripts/generate-atlas-api.mts).
-packages/cli-repl/src/atlas-api-operations.ts
+packages/atlas-api/src/atlas-api-operations.ts

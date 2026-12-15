@@ -73,6 +73,7 @@
     "@mongodb-js/native-machine-id": "^0.3.6",
     "@mongosh/arg-parser": "^5.6.5",
     "@mongosh/autocomplete": "^5.9.14",
+    "@mongosh/atlas-api": "^0.1.0",
     "@mongosh/editor": "^5.9.14",
     "@mongosh/errors": "^2.6.0",
     "@mongosh/history": "^2.6.0",

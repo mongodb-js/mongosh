@@ -133,6 +133,18 @@ describe('AtlasApi', function () {
     expect([...result]).to.deep.equal([0x1f, 0x8b]);
   });
 
+  it('reports the Atlas error code for a download', async function () {
+    fetch.callsFake(() =>
+      Promise.resolve(
+        json({ errorCode: 'CLUSTER_NOT_FOUND', detail: 'No cluster.' }, 404)
+      )
+    );
+    const err = await atlas.monitoringAndLogs
+      .downloadClusterLog()
+      .catch((e: Error) => e);
+    expect(err.message).to.equal('CLUSTER_NOT_FOUND: No cluster.');
+  });
+
   it('keeps the HTTP status when an error body is not JSON', async function () {
     fetch.callsFake(() =>
       Promise.resolve(new Response('<html>Bad Gateway</html>', { status: 502 }))

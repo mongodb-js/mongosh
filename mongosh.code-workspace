@@ -21,6 +21,10 @@
       "path": "packages/async-rewriter-spec"
     },
     {
+      "name": "📦 @mongosh/atlas-api",
+      "path": "packages/atlas-api"
+    },
+    {
       "name": "📦 @mongosh/build",
       "path": "packages/build"
     },

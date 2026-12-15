@@ -55,7 +55,7 @@ export class AtlasApi {
     this.#clientId = clientId;
     this.#clientSecret = clientSecret;
     for (const op of operations) {
-      this[op.tag] ??= {};
+      this[op.tag] ??= Object.create(null);
       // The marker makes mongosh await the returned promise for the user.
       this[op.tag][op.name] = (params, body) =>
         Object.defineProperty(this.#call(op, params, body), SYNTHETIC_PROMISE, {
@@ -126,7 +126,8 @@ export class AtlasApi {
       return Buffer.from(await res.arrayBuffer());
     }
     const text = await res.text();
-    const result = op.format === undefined ? parseBody(text) : text;
+    // Error bodies are JSON even for CSV and gzip downloads.
+    const result = op.format === undefined || !res.ok ? parseBody(text) : text;
     if (!res.ok) {
       const { errorCode, detail } = (result ?? {}) as {
         errorCode?: string;
