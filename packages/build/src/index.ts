@@ -21,6 +21,7 @@ const validCommands: (ReleaseCommand | 'trigger-release' | 'update-cta')[] = [
   'publish',
   'npm-publish',
   'sign',
+  'sign-exe',
   'download-crypt-shared-library',
   'download-and-list-artifacts',
   'trigger-release',
