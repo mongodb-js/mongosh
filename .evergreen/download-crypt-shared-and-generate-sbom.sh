@@ -9,6 +9,13 @@ echo "pkg:generic/mongo_crypt_shared@$(cat dist/.mongosh_crypt_*.version)" >> di
 
 cat dist/.purls.txt
 
+if [[ "$PACKAGE_VARIANT" == win32* ]]; then
+  set +x
+  export ECR_LOGIN_PASSWORD="$(aws ecr get-login-password --region us-east-1)"
+  set -x
+  EVERGREEN_EXPANSIONS_PATH="$PWD/../tmp/expansions.yaml" npm run evergreen-release sign-exe
+fi
+
 ECR_HOST=901841024863.dkr.ecr.us-east-1.amazonaws.com
 SILKBOMB_IMAGE="${ECR_HOST}/release-infrastructure/silkbomb:2.0"
 

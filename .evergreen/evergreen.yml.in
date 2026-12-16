@@ -548,6 +548,11 @@ functions:
   # - signature_tag (either 'signed' or 'unsigned')
   ###
   add_crypt_shared_and_sbom:
+    - command: expansions.write
+      type: setup
+      params:
+        file: tmp/expansions.yaml
+        redacted: true
     - command: ec2.assume_role
       display_name: Assume IAM role with permissions to pull Kondukto API token
       params:

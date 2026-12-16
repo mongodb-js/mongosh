@@ -14,6 +14,7 @@ import { runDraft } from './run-draft';
 import { publishMongosh } from './publish-mongosh';
 import { runUpload } from './run-upload';
 import { runSign } from './packaging/run-sign';
+import { runSignExe } from './packaging/run-sign-exe';
 import { runDownloadAndListArtifacts } from './run-download-and-list-artifacts';
 import { runDownloadCryptLibrary } from './packaging/run-download-crypt-library';
 import { writeBuildInfo } from './build-info';
@@ -27,6 +28,7 @@ export type ReleaseCommand =
   | 'compile'
   | 'package'
   | 'sign'
+  | 'sign-exe'
   | 'upload'
   | 'download-crypt-shared-library'
   | 'download-and-list-artifacts'
@@ -94,6 +96,8 @@ export async function release(
     await runDownloadCryptLibrary(config);
   } else if (command === 'sign') {
     await runSign(config);
+  } else if (command === 'sign-exe') {
+    await runSignExe(config);
   } else if (command === 'upload') {
     await runUpload(config, uploadArtifactToEvergreen);
   } else if (command === 'draft') {
