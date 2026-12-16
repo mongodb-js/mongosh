@@ -34,18 +34,17 @@ Execute the following steps to publish a new release:
    Follow the instructions and ensure that the new draft tag to be created matches the expected release version.
 5. Wait for Evergreen to finish the build and complete the draft stage.\
    _Repeat step 4 if there are any additional changes that need to be part of the release._
-6. Sync main branch of the [mongodb-js/homebrew-core](https://github.com/mongodb-js/homebrew-core/) repository with the upstream.
-7. Trigger the publication of the release by running:
+6. Trigger the publication of the release by running:
    ```
    npm run release publish
    ```
    Follow the instructions and verify the inferred release version is correct.
-8. Wait for Evergreen to finish the publication stage. Evergreen will then automatically trigger the [`Publish npm packages` GitHub Actions workflow](https://github.com/mongodb-js/mongosh/actions/workflows/publish-npm.yml) and wait for it to complete. It only publishes packages that are not already in npm, so it is safe to re-run.
-9. If the npm publish workflow failed, re-run it manually - leave the tag empty to publish the latest release.
-10. Ensure that the version bump was automatically merged into main and that it is synced up with the `mongosh@x.x.x` tag.
-11. Update the Jira [releases](https://jira.mongodb.org/projects/MONGOSH?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page): rename `vNext` to the released version, set its release date, mark it as released, and create a new `vNext`. Check that the tickets in the release are the ones that actually shipped.
-12. Edit the GitHub release notes, post an update in the `#mongosh` Slack channel (see [Writing Release Notes](#writing-release-notes)).
-13. Close the Jira ticket for the release.
+7. Wait for Evergreen to finish the publication stage. Evergreen will then automatically trigger the [`Publish npm packages` GitHub Actions workflow](https://github.com/mongodb-js/mongosh/actions/workflows/publish-npm.yml) and wait for it to complete. It only publishes packages that are not already in npm, so it is safe to re-run.
+8. If the npm publish workflow failed, re-run it manually - leave the tag empty to publish the latest release.
+9. Ensure that the version bump was automatically merged into main and that it is synced up with the `mongosh@x.x.x` tag.
+10. Update the Jira [releases](https://jira.mongodb.org/projects/MONGOSH?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page): rename `vNext` to the released version, set its release date, mark it as released, and create a new `vNext`. Check that the tickets in the release are the ones that actually shipped.
+11. Edit the GitHub release notes, post an update in the `#mongosh` Slack channel (see [Writing Release Notes](#writing-release-notes)).
+12. Close the Jira ticket for the release.
 
 ### Writing Release Notes
 
