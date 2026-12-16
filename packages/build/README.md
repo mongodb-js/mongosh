@@ -51,14 +51,45 @@ Execute the following steps to publish a new release:
 
 Release notes are documentation for customers and support staff, not a list of commits and tickets. Turn them into a short description of customer impact. There are several audiences:
 
-- **`#mongosh` Slack announcement**: internal users of the CLI, TSEs, etc.
-- **GitHub release notes** (auto-generated, then edited): the occasional technically inclined user.
-- **Public documentation release notes** (written with the docs team): users and customers.
-- **Jira release notes** (auto-generated): not advertised anymore.
+- **GitHub release notes** (auto-generated, then edited): the occasional technically inclined user. Keep the auto-generated structure (features, bug fixes, ticket and PR links), but clean up the wording and drop internal-only entries.
+- **`#mongosh` Slack announcement** and **public documentation release notes**: internal users of the CLI, TSEs, and customers. Write a short, plain-language summary of user impact, grouped by what matters most (e.g. a "Security Fixes" section first).
+
+<details>
+<summary>Example of GitHub release notes (<a href="https://github.com/mongodb-js/mongosh/releases/tag/v2.14.4">v2.14.4</a>)</summary>
+
+```markdown
+## Features
+
+- Set ACL for directory on Windows installations (MONGOSH-2633, #2950)
+
+## Bug Fixes
+
+- Run redaction again on multiline history entries (MONGOSH-1880, #2949)
+- deps: Updated node.js to the latest version
+
+See an overview of all solved issues [in Jira](https://jira.mongodb.org/issues/?jql=project%20%3D%20MONGOSH%20AND%20fixVersion%20%3D%202.14.4)
+```
+
+</details>
+
+<details>
+<summary>Example of a customer-facing announcement for the same release</summary>
+
+```markdown
+**This is a security release.** We recommend that all users upgrade.
+
+## Security Fixes
+
+- Updated the bundled Node.js to v24.24.0, which includes security fixes. See the [Node.js December 2026 security releases](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) for details.
+- Credentials and other sensitive values entered over multiple lines are now properly redacted from the shell history. (MONGOSH-1880, #2949)
+- On Windows, the mongosh installer now restricts the permissions on its installation directory. (MONGOSH-2633, #2950)
+```
+
+</details>
 
 Guidelines:
 
-- **Always call out security releases.** If the release includes Node.js security fixes, say so and link to the relevant Node.js release. Mention mongosh security fixes too.
+- **Always call out security releases.** If the release includes Node.js security fixes, say so and link to the Node.js security release announcement (`https://nodejs.org/en/blog/vulnerability/...`), not the release notes of that Node.js version, since the announcement describes the vulnerabilities and their impact. Mention mongosh security fixes too.
 - **Leave out purely internal tickets** (CI, flaky tests, refactors, tooling) that have no customer impact. You can briefly note that maintenance work happened, but don't list the details.
 - **Describe impact, not implementation.** Avoid internal names like `cli-repl`, "Node domain module" or "shrinkwrap". For example, write "mongosh no longer prints a deprecation warning on startup" instead of "cli-repl no longer loads the deprecated Node domain module", or "npm/Homebrew installs now use the dependency versions we tested with" instead of "shrinkwrap resolution reads versions from the lockfile".
 
