@@ -26,9 +26,10 @@ Please include as much information as possible about your environment.
 
 ## Node.js versions
 
-We support Node.js 14.x+ for the individual packages, and Node.js 16.x only for
+We support Node.js 14.x+ for overall packages, Node.js 16.x for editor, e2e-tests and mongosh, and Node.js 18.x only for
 the CLI repl specifically. These versions are mentioned:
 
 - In the individual packages’ package.json files
 - In the evergreen config
+- In Homwbrew
 - In the Docker files we use for building the binary/testing vscode
