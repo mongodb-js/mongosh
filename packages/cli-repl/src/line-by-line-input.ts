@@ -36,6 +36,7 @@ export class LineByLineInput extends Readable {
   private _queuedChars: number;
   private _queueLimit: number;
   private _sourcePausedByUs: boolean;
+  private _backpressured: boolean;
   private _started: boolean;
   private _closed: boolean;
   private _decoder: StringDecoder;
@@ -53,6 +54,7 @@ export class LineByLineInput extends Readable {
     this._charQueue = [];
     this._queuedChars = 0;
     this._sourcePausedByUs = false;
+    this._backpressured = false;
     this._started = false;
     this._closed = false;
     this._decoder = new StringDecoder('utf-8');
@@ -129,6 +131,8 @@ export class LineByLineInput extends Readable {
   }
 
   _read(): void {
+    // The consumer wants more data, so any earlier backpressure is over.
+    this._backpressured = false;
     this._flush();
   }
 
@@ -246,8 +250,10 @@ export class LineByLineInput extends Readable {
       this._charQueue.length &&
       this._shouldForward() &&
       // Readline pauses this proxy, not the original stdin. Honor that
-      // pause, and also stop when push() asks for backpressure.
-      !this.isPaused()
+      // pause, and also stop when push() asks for backpressure. That
+      // request carries over to later flushes until _read() asks again.
+      !this.isPaused() &&
+      !this._backpressured
     ) {
       const char = this._charQueue.shift() as string | null;
       if (typeof char === 'string') {
@@ -259,6 +265,7 @@ export class LineByLineInput extends Readable {
       }
 
       if (!this.push(char)) {
+        this._backpressured = true;
         break;
       }
     }
