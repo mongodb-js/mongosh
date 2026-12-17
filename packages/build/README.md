@@ -2,6 +2,7 @@
 
 - [Releases](#releases)
   - [Publishing a new Release](#publishing-a-new-release)
+  - [Writing Release Notes](#writing-release-notes)
   - [Branches and Tags](#branches-and-tags)
 - [Evergreen CI](#evergreen-ci)
   - [Evergreen Triggers](#evergreen-triggers)
@@ -25,23 +26,71 @@ Execute the following steps to publish a new release:
 
 1. Ensure there is a Jira _Release_ ticket in the [`MONGOSH` project](https://jira.mongodb.org/projects/MONGOSH) for the new release and move it to _In Progress_.
 2. Verify that the Jira tickets you expect to be released are correctly mapped to the _Release_ ticket. Add any additional required documentation to the release ticket.
-3. Trigger the draft release by running:
+3. Check the benchmark results in Evergreen and compare them with the previous release. Investigate any significant regression before releasing.
+4. Trigger the draft release by running:
    ```
    npm run release draft
    ```
    Follow the instructions and ensure that the new draft tag to be created matches the expected release version.
-4. Wait for Evergreen to finish the build and complete the draft stage.\
-   _Repeat step 3 if there are any additional changes that need to be part of the release._
-5. Sync main branch of the [mongodb-js/homebrew-core](https://github.com/mongodb-js/homebrew-core/) repository with the upstream.
+5. Wait for Evergreen to finish the build and complete the draft stage.\
+   _Repeat step 4 if there are any additional changes that need to be part of the release._
 6. Trigger the publication of the release by running:
    ```
    npm run release publish
    ```
    Follow the instructions and verify the inferred release version is correct.
 7. Wait for Evergreen to finish the publication stage. Evergreen will then automatically trigger the [`Publish npm packages` GitHub Actions workflow](https://github.com/mongodb-js/mongosh/actions/workflows/publish-npm.yml) and wait for it to complete. It only publishes packages that are not already in npm, so it is safe to re-run.
-8. If the npm publish workflow failed, re-run it manually — leave the tag empty to publish the latest release.
+8. If the npm publish workflow failed, re-run it manually - leave the tag empty to publish the latest release.
 9. Ensure that the version bump was automatically merged into main and that it is synced up with the `mongosh@x.x.x` tag.
-10. Close the Jira ticket for the release, post an update in the `#mongosh` Slack channel and ping the docs team.
+10. Update the Jira [releases](https://jira.mongodb.org/projects/MONGOSH?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page): rename `vNext` to the released version, set its release date, mark it as released, and create a new `vNext`. Check that the tickets in the release are the ones that actually shipped.
+11. Edit the GitHub release notes, post an update in the `#mongosh` Slack channel (see [Writing Release Notes](#writing-release-notes)).
+12. Close the Jira ticket for the release.
+
+### Writing Release Notes
+
+Release notes are documentation for customers and support staff, not a list of commits and tickets. Turn them into a short description of customer impact. There are several audiences:
+
+- **GitHub release notes** (auto-generated, then edited): the occasional technically inclined user. Keep the auto-generated structure (features, bug fixes, ticket and PR links), but clean up the wording and drop internal-only entries.
+- **`#mongosh` Slack announcement** and **public documentation release notes**: internal users of the CLI, TSEs, and customers. Write a short, plain-language summary of user impact, grouped by what matters most (e.g. a "Security Fixes" section first).
+
+<details>
+<summary>Example of GitHub release notes (<a href="https://github.com/mongodb-js/mongosh/releases/tag/v2.14.4">v2.14.4</a>)</summary>
+
+```markdown
+## Features
+
+- Set ACL for directory on Windows installations (MONGOSH-2633, #2950)
+
+## Bug Fixes
+
+- Run redaction again on multiline history entries (MONGOSH-1880, #2949)
+- deps: Updated node.js to the latest version
+
+See an overview of all solved issues [in Jira](https://jira.mongodb.org/issues/?jql=project%20%3D%20MONGOSH%20AND%20fixVersion%20%3D%202.14.4)
+```
+
+</details>
+
+<details>
+<summary>Example of a customer-facing announcement for the same release</summary>
+
+```markdown
+**This is a security release.** We recommend that all users upgrade.
+
+## Security Fixes
+
+- Updated the bundled Node.js to v24.24.0, which includes security fixes. See the [Node.js December 2026 security releases](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) for details.
+- Credentials and other sensitive values entered over multiple lines are now properly redacted from the shell history. (MONGOSH-1880, #2949)
+- On Windows, the mongosh installer now restricts the permissions on its installation directory. (MONGOSH-2633, #2950)
+```
+
+</details>
+
+Guidelines:
+
+- **Always call out security releases.** If the release includes Node.js security fixes, say so and link to the Node.js security release announcement (`https://nodejs.org/en/blog/vulnerability/...`), not the release notes of that Node.js version, since the announcement describes the vulnerabilities and their impact. Mention mongosh security fixes too.
+- **Leave out purely internal tickets** (CI, flaky tests, refactors, tooling) that have no customer impact. You can briefly note that maintenance work happened, but don't list the details.
+- **Describe impact, not implementation.** Avoid internal names like `cli-repl`, "Node domain module" or "shrinkwrap". For example, write "mongosh no longer prints a deprecation warning on startup" instead of "cli-repl no longer loads the deprecated Node domain module", or "npm/Homebrew installs now use the dependency versions we tested with" instead of "shrinkwrap resolution reads versions from the lockfile".
 
 ### Recovering from a Failed Publish Stage
 
