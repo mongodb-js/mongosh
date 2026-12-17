@@ -4,7 +4,6 @@ import sinon from 'sinon';
 import { Barque } from './barque';
 import { type Config } from './config';
 import { GithubRepo } from '@mongodb-js/devtools-github-repo';
-import { HomebrewPublisher } from './homebrew';
 import { PackageBumper, PackagePublisher } from './npm-packages';
 import { MongoshPublisher } from './publish-mongosh';
 import { dummyConfig } from '../test/helpers';
@@ -28,7 +27,6 @@ describe('MongoshPublisher', function () {
   let createAndPublishDownloadCenterConfig: sinon.SinonStub;
   let publishToNpm: sinon.SinonStub;
   let writeBuildInfo: sinon.SinonStub;
-  let publishToHomebrew: sinon.SinonStub;
   let barque: Barque;
   let spawnSync: sinon.SinonStub;
   let shouldDoPublicRelease: sinon.SinonStub;
@@ -37,11 +35,7 @@ describe('MongoshPublisher', function () {
 
   const setupMongoshPublisher = (
     config: Config,
-    {
-      githubRepo = createStubRepo(),
-      homebrewCore = createStubRepo(),
-      homebrewCoreFork = createStubRepo(),
-    } = {}
+    { githubRepo = createStubRepo() } = {}
   ) => {
     barque = createStubBarque({
       releaseToBarque: sinon.stub().resolves(['package-url']),
@@ -71,15 +65,6 @@ describe('MongoshPublisher', function () {
     );
     bumpAuxiliaryPackages.resolves();
 
-    const homebrewPublisher = new HomebrewPublisher({
-      ...config,
-      homebrewCore,
-      homebrewCoreFork,
-      packageVersion: config.version,
-      githubReleaseLink: 'test-link',
-    });
-    publishToHomebrew = sinon.stub(homebrewPublisher, 'publish');
-
     writeBuildInfo = sinon.stub();
     writeBuildInfo.resolves();
 
@@ -94,7 +79,6 @@ describe('MongoshPublisher', function () {
       githubRepo,
       packagePublisher,
       packageBumper,
-      homebrewPublisher,
       {
         writeBuildInfo,
         shouldDoPublicRelease,
@@ -217,20 +201,6 @@ describe('MongoshPublisher', function () {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       expect(publishToNpm).to.have.been.calledAfter(writeBuildInfo as any);
     });
-    // Skipped: Homebrew publishing is now handled by Homebrew's own automation,
-    // so publish-mongosh no longer calls homebrewPublisher.publish(). Re-enable
-    // this alongside the call in publish-mongosh.ts if we revert to self-publishing.
-    it.skip('publishes to homebrew', async function () {
-      await testPublisher.publish();
-
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(testPublisher.homebrewPublisher.publish).to.have.been.called;
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(testPublisher.homebrewPublisher.publish).to.have.been.calledAfter(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        githubRepo.promoteRelease as any
-      );
-    });
   });
 
   context('if is not a public release', function () {
@@ -258,12 +228,6 @@ describe('MongoshPublisher', function () {
       await testPublisher.publish();
 
       expect(publishToNpm).not.to.have.been.called;
-    });
-
-    it('does not publish to homebrew', async function () {
-      await testPublisher.publish();
-
-      expect(publishToHomebrew).not.to.have.been.called;
     });
 
     it('does not release to barque', async function () {
