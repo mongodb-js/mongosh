@@ -295,6 +295,20 @@ functions:
       params:
         aws_key: ${aws_key}
         aws_secret: ${aws_secret}
+        local_file: src/nyc-output-darwin-n24-atlas_api.tgz
+        remote_file: mongosh/binaries/${revision}/${revision_order_id}/nyc-output-darwin-n24-atlas_api.tgz
+        bucket: mciuploads
+    - command: shell.exec
+      params:
+        working_dir: src
+        shell: bash
+        script: |
+          set -e
+          tar xvzf nyc-output-darwin-n24-atlas_api.tgz
+    - command: s3.get
+      params:
+        aws_key: ${aws_key}
+        aws_secret: ${aws_secret}
         local_file: src/nyc-output-darwin-n24-autocomplete.tgz
         remote_file: mongosh/binaries/${revision}/${revision_order_id}/nyc-output-darwin-n24-autocomplete.tgz
         bucket: mciuploads
@@ -1383,6 +1397,20 @@ functions:
         script: |
           set -e
           tar xvzf nyc-output-linux-n24-async_rewriter2.tgz
+    - command: s3.get
+      params:
+        aws_key: ${aws_key}
+        aws_secret: ${aws_secret}
+        local_file: src/nyc-output-linux-n24-atlas_api.tgz
+        remote_file: mongosh/binaries/${revision}/${revision_order_id}/nyc-output-linux-n24-atlas_api.tgz
+        bucket: mciuploads
+    - command: shell.exec
+      params:
+        working_dir: src
+        shell: bash
+        script: |
+          set -e
+          tar xvzf nyc-output-linux-n24-atlas_api.tgz
     - command: s3.get
       params:
         aws_key: ${aws_key}
@@ -2965,6 +2993,20 @@ functions:
         script: |
           set -e
           tar xvzf nyc-output-win32-n24-async_rewriter2.tgz
+    - command: s3.get
+      params:
+        aws_key: ${aws_key}
+        aws_secret: ${aws_secret}
+        local_file: src/nyc-output-win32-n24-atlas_api.tgz
+        remote_file: mongosh/binaries/${revision}/${revision_order_id}/nyc-output-win32-n24-atlas_api.tgz
+        bucket: mciuploads
+    - command: shell.exec
+      params:
+        working_dir: src
+        shell: bash
+        script: |
+          set -e
+          tar xvzf nyc-output-win32-n24-atlas_api.tgz
     - command: s3.get
       params:
         aws_key: ${aws_key}
@@ -5283,6 +5325,8 @@ tasks:
         variant: darwin-n24
       - name: test_async_rewriter2
         variant: darwin-n24
+      - name: test_atlas_api
+        variant: darwin-n24
       - name: test_autocomplete
         variant: darwin-n24
       - name: test_browser_repl
@@ -5438,6 +5482,8 @@ tasks:
       - name: test_arg_parser
         variant: linux-n24
       - name: test_async_rewriter2
+        variant: linux-n24
+      - name: test_atlas_api
         variant: linux-n24
       - name: test_autocomplete
         variant: linux-n24
@@ -5664,6 +5710,8 @@ tasks:
       - name: test_arg_parser
         variant: win32-n24
       - name: test_async_rewriter2
+        variant: win32-n24
+      - name: test_atlas_api
         variant: win32-n24
       - name: test_autocomplete
         variant: win32-n24
@@ -5907,6 +5955,26 @@ tasks:
           mongosh_skip_node_version_check: ${mongosh_skip_node_version_check}
           mongosh_test_id: "async_rewriter2"
           mongosh_run_only_in_package: "async-rewriter2"
+          task_name: ${task_name}
+  - name: test_atlas_api
+    tags: ["assigned_to_jira_team_mongosh_mongosh","unit-test"]
+    depends_on:
+      - name: compile_ts
+        variant: linux_compile
+    commands:
+      - func: checkout
+      - func: install
+        vars:
+          node_js_version: ${node_js_version}
+          puppeteer_skip_download: "true"
+          mongosh_install_workspace: "@mongosh/atlas-api"
+      - func: test
+        vars:
+          mongosh_server_test_version: ${mongosh_server_test_version}
+          node_js_version: ${node_js_version}
+          mongosh_skip_node_version_check: ${mongosh_skip_node_version_check}
+          mongosh_test_id: "atlas_api"
+          mongosh_run_only_in_package: "atlas-api"
           task_name: ${task_name}
   - name: test_autocomplete
     tags: ["assigned_to_jira_team_mongosh_mongosh","unit-test"]
@@ -11575,6 +11643,7 @@ buildvariants:
     tasks:
       - name: test_arg_parser
       - name: test_async_rewriter2
+      - name: test_atlas_api
       - name: test_autocomplete
       - name: test_browser_repl
       - name: test_browser_runtime_core
@@ -11787,6 +11856,7 @@ buildvariants:
     tasks:
       - name: test_arg_parser
       - name: test_async_rewriter2
+      - name: test_atlas_api
       - name: test_autocomplete
       - name: test_browser_runtime_core
       - name: test_browser_runtime_electron
@@ -12078,6 +12148,7 @@ buildvariants:
     tasks:
       - name: test_arg_parser
       - name: test_async_rewriter2
+      - name: test_atlas_api
       - name: test_autocomplete
       - name: test_browser_runtime_core
       - name: test_browser_runtime_electron

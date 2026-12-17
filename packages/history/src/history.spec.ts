@@ -29,6 +29,15 @@ describe('changeHistory', function () {
       changeHistory(i, 'keep-sensitive-data');
       expect(i).to.deep.equal(history);
     });
+    it('removes Atlas Admin API calls from history', function () {
+      const i = [
+        "atlas.databaseUsers.createDatabaseUser({ groupId }, { username: 'u', password: 'p' })",
+        'db.shipwrecks.findOne()',
+        'use ships',
+      ];
+      changeHistory(i, 'keep-sensitive-data');
+      expect(i).to.deep.equal(history);
+    });
     it('removes URI having Mongo from history', function () {
       const i = [
         "m = new Mongo('mongodb://anna:anna@127.0.0.1:27017/test')",

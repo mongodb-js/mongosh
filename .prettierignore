@@ -5,3 +5,5 @@
 **/*.nocov*
 **/*.wxs
 **/npm-shrinkwrap.json
+# Generated, one operation per line (scripts/generate-atlas-api.mts).
+packages/atlas-api/src/atlas-api-operations.ts

@@ -184,6 +184,10 @@ const config: KnipConfig = {
       ]
     },
 
+    "packages/atlas-api": {
+      entry: ["scripts/*.mts"],
+    },
+
     "packages/snippet-manager": {
       entry: ["test/fixtures/**/*"],
     },

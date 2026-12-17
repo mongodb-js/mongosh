@@ -13,7 +13,8 @@ export function changeHistory(
 ): void {
   if (history.length === 0) return;
 
-  if (shouldRedactCommand(history[0])) {
+  // Atlas Admin API calls can carry credentials in their arguments, e.g. passwords.
+  if (shouldRedactCommand(history[0]) || /\batlas\./.test(history[0])) {
     history.shift();
   } else if (redactMode === 'redact-sensitive-data') {
     history[0] = redact(history[0]);

@@ -1,0 +1,48 @@
+{
+  "name": "@mongosh/atlas-api",
+  "version": "0.1.0",
+  "description": "MongoDB Shell Atlas Admin API client",
+  "homepage": "https://github.com/mongodb-js/mongosh/tree/main/packages/atlas-api#readme",
+  "license": "Apache-2.0",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=14.15.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mongodb-js/mongosh.git"
+  },
+  "scripts": {
+    "check": "npm run lint",
+    "compile": "tsc -p tsconfig.json",
+    "eslint": "eslint",
+    "lint": "npm run eslint . && npm run prettier -- --check .",
+    "prepublish": "npm run compile",
+    "test": "mocha",
+    "test-ci": "node ../../scripts/run-if-package-requested.js npm test",
+    "test-coverage": "nyc --no-clean --cwd ../.. --reporter=none npm run test",
+    "test-ci-coverage": "nyc --no-clean --cwd ../.. --reporter=none npm run test-ci",
+    "prettier": "prettier",
+    "reformat": "npm run prettier -- --write . && npm run eslint -- --fix"
+  },
+  "bugs": {
+    "url": "https://github.com/mongodb-js/mongosh/issues"
+  },
+  "mongosh": {
+    "unitTestsOnly": true
+  },
+  "dependencies": {
+    "@mongodb-js/devtools-proxy-support": "^0.7.29"
+  },
+  "devDependencies": {
+    "@mongodb-js/eslint-config-mongosh": "^1.0.0",
+    "@mongodb-js/prettier-config-devtools": "^1.0.1",
+    "@mongodb-js/tsconfig-mongosh": "^1.0.0",
+    "eslint": "^7.25.0",
+    "prettier": "^2.8.8"
+  }
+}
