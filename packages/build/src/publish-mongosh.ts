@@ -13,35 +13,16 @@ import type { PackageInformationProvider } from './packaging';
 import { getPackageFile } from './packaging';
 import { PackagePublisher } from './npm-packages';
 import { PackageBumper } from './npm-packages/bump';
-import { HomebrewPublisher } from './homebrew';
 import type { Octokit } from '@octokit/rest';
 
 export async function publishMongosh(config: Config, octokit: Octokit) {
   const githubRepo = new GithubRepo(config.repo, octokit);
-  const homebrewCoreRepo = new GithubRepo(
-    { owner: 'Homebrew', repo: 'homebrew-core' },
-    octokit
-  );
-  const mongoHomebrewForkRepo = new GithubRepo(
-    { owner: 'mongodb-js', repo: 'homebrew-core' },
-    octokit
-  );
-
-  const homebrewPublisher = new HomebrewPublisher({
-    homebrewCore: homebrewCoreRepo,
-    homebrewCoreFork: mongoHomebrewForkRepo,
-    packageVersion: config.version,
-    githubReleaseLink: `https://github.com/${githubRepo.repo.owner}/${githubRepo.repo.repo}/releases/tag/v${config.version}`,
-    isDryRun: config.isDryRun || false,
-  });
-
   const publisher = new MongoshPublisher(
     config,
     new Barque(config),
     githubRepo,
     new PackagePublisher(config),
-    new PackageBumper(),
-    homebrewPublisher
+    new PackageBumper()
   );
 
   await publisher.publish();
@@ -53,7 +34,6 @@ export class MongoshPublisher {
   public mongoshGithubRepo: GithubRepo;
   public packagePublisher: PackagePublisher;
   public packageBumper: PackageBumper;
-  public homebrewPublisher: HomebrewPublisher;
 
   private readonly getEvergreenArtifactUrl: typeof getArtifactUrlFn;
   private readonly writeBuildInfo: typeof writeBuildInfoFn;
@@ -66,7 +46,6 @@ export class MongoshPublisher {
     mongoshGithubRepo: GithubRepo,
     packagePublisher: PackagePublisher,
     packageBumper: PackageBumper,
-    homebrewPublisher: HomebrewPublisher,
     {
       getEvergreenArtifactUrl = getArtifactUrlFn,
       writeBuildInfo = writeBuildInfoFn,
@@ -79,7 +58,6 @@ export class MongoshPublisher {
     this.mongoshGithubRepo = mongoshGithubRepo;
     this.packagePublisher = packagePublisher;
     this.packageBumper = packageBumper;
-    this.homebrewPublisher = homebrewPublisher;
     this.getEvergreenArtifactUrl = getEvergreenArtifactUrl;
     this.writeBuildInfo = writeBuildInfo;
     this.createAndPublishDownloadCenterConfig =
@@ -152,14 +130,6 @@ export class MongoshPublisher {
     if (!this.config.skipNpmPublish) {
       this.packagePublisher.publishToNpm();
     }
-
-    // TODO(MONGOSH-3497): clean up the homebrew publishing code.
-    // Homebrew publishing is now handled by Homebrew's own bot/automation, which
-    // bumps our formula once the new version is published to npm above. We no
-    // longer open the homebrew-core PR ourselves. The HomebrewPublisher and its
-    // tests are intentionally kept in place in case we need to revert to
-    // self-publishing; to re-enable, uncomment the call below.
-    // await this.homebrewPublisher.publish();
 
     console.info('mongosh: finished release process.');
   }

@@ -31,5 +31,4 @@ the CLI repl specifically. These versions are mentioned:
 
 - In the individual packages’ package.json files
 - In the evergreen config
-- In the homebrew generation script
 - In the Docker files we use for building the binary/testing vscode
