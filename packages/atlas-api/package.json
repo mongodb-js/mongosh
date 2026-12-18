@@ -36,7 +36,9 @@
     "unitTestsOnly": true
   },
   "dependencies": {
-    "@mongodb-js/devtools-proxy-support": "^0.7.29"
+    "@mongodb-js/devtools-proxy-support": "^0.7.29",
+    "@mongodb-js/oidc-http-server-pages": "^2.0.17",
+    "@mongodb-js/oidc-plugin": "^2.2.1"
   },
   "devDependencies": {
     "@mongodb-js/eslint-config-mongosh": "^1.0.0",

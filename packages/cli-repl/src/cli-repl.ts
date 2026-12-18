@@ -544,6 +544,15 @@ export class CliRepl implements MongoshIOProvider {
         moreRecentMongoshVersion,
         currentVersionCTA,
         isHomebrew: installationMethod === 'homebrew',
+      },
+      {
+        productInfo: {
+          productName: driverOptions.productName,
+          productDocsLink: driverOptions.productDocsLink,
+        },
+        // Set from --browser or the `browser` setting by prepareOIDCOptions(), so the Atlas
+        // login opens the same browser as OIDC logins to clusters.
+        login: { openBrowser: driverOptions.oidc?.openBrowser },
       }
     );
     markTime(TimingCategories.REPLInstantiation, 'initialized mongosh repl');
