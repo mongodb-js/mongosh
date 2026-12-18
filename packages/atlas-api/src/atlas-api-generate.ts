@@ -12,6 +12,8 @@ type OpenApiOperation = {
   'x-xgen-operation-id-override'?: string;
   tags?: string[];
   parameters?: ParameterOrRef[];
+  // `[]` marks an operation that takes no credentials, e.g. under /api/atlas/v2/unauth.
+  security?: unknown[];
   requestBody?: Content;
   responses?: Record<string, Content>;
 };
@@ -50,11 +52,17 @@ export function toOperations(
           Object.keys(r.content ?? {})
         ),
       ];
-      // Dated versions sort as strings. Preview-only operations are left out.
-      const versions = contentTypes
+      // Dated versions sort as strings. An operation with only a preview version uses
+      // `preview` until Atlas releases a dated one.
+      const dated = contentTypes
         .map((t) => /vnd\.atlas\.(\d{4}-\d{2}-\d{2})\+\w+/.exec(t)?.[1])
         .filter((v) => v !== undefined)
         .sort();
+      const versions =
+        dated.length === 0 &&
+        contentTypes.some((t) => t.includes('vnd.atlas.preview+'))
+          ? ['preview']
+          : dated;
       const pinnedVersion = pinnedVersions.get(name);
       const version =
         pinnedVersion && versions.includes(pinnedVersion)
@@ -81,6 +89,7 @@ export function toOperations(
           query,
           version,
           ...(format === undefined ? {} : { format }),
+          ...(op.security?.length === 0 ? { unauth: true } : {}),
         });
       }
     }
