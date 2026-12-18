@@ -2,10 +2,19 @@
 // The operations are generated from the published OpenAPI spec (scripts/generate-atlas-api.mts), so
 // `atlas.clusters.listClusters({ groupId })` sends `GET /api/atlas/v2/groups/{groupId}/clusters`
 // with the API version pinned when the table was generated.
-// Auth: service accounts only, from the environment, for automations and agents.
+// Auth: a service account from the environment, for automations and agents, or otherwise a
+// user login through @mongodb-js/oidc-plugin, for humans: in the browser (OAuth Authorization
+// Code + PKCE), or with a code entered on another device (Device Authorization Grant) when
+// the caller allows it.
 
 import type { RequestInit, Response } from '@mongodb-js/devtools-proxy-support';
+import {
+  createMongoDBOIDCPlugin,
+  type MongoDBOIDCPlugin,
+  type MongoDBOIDCPluginOptions,
+} from '@mongodb-js/oidc-plugin';
 import { OPERATIONS } from './atlas-api-operations';
+import { oidcServerRequestHandler, type ProductInfo } from './oidc-handler';
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 type Params = Record<string, unknown>;
@@ -22,11 +31,47 @@ export type Operation = {
 
 const SYNTHETIC_PROMISE = Symbol.for('@@mongosh.syntheticPromise');
 
+// The public (secretless) OAuth client for the browser login. This is the Atlas CLI's client
+// from the Atlas authorization server's seed catalog. It is registered for the loopback redirect
+// below, and the server ignores the port of loopback redirects (RFC 8252 section 7.3), so the
+// plugin listens on any free port.
+// TODO: register a client of mongosh's own, so that the consent page names mongosh.
+export const ATLAS_OAUTH_CLIENT_ID = '5cc53c56-022d-41e7-928f-46621e62f8c1';
+const ATLAS_OAUTH_REDIRECT_URI = 'http://127.0.0.1:0/atlas-cli/callback';
+// How long a browser login may take before the attempt is abandoned, so that a login the user
+// never finishes doesn't block every later call.
+const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
+
+// The plugin options a caller may set. The rest describe the Atlas authorization server.
+// allowedFlows defaults to the browser login only. With 'device-auth' added, the plugin falls
+// back to the Device Authorization Grant when it cannot open a browser, and tells the user
+// where to enter the code through notifyDeviceFlow.
+export type AtlasLoginOptions = Pick<
+  MongoDBOIDCPluginOptions,
+  | 'allowedFlows'
+  | 'notifyDeviceFlow'
+  | 'openBrowser'
+  | 'openBrowserTimeout'
+  | 'redirectServerRequestHandler'
+  | 'logger'
+> & {
+  // The plugin accepts any object shaped like an AbortSignal, but AbortSignal.any() needs one.
+  signal?: AbortSignal;
+};
+
 export type AtlasApiOptions = {
   fetch?: Fetch;
   baseUrl?: string;
+  // A service account. Without one, the first call logs in the user.
   clientId?: string;
   clientSecret?: string;
+  // The issuer of the Atlas authorization server, derived from baseUrl by default.
+  authServerUrl?: string;
+  oauthClientId?: string;
+  login?: AtlasLoginOptions;
+  // Shown on the pages the browser displays when the login returns to the application.
+  // Without them, the plugin serves plain-text pages.
+  productInfo?: ProductInfo;
   operations?: Operation[];
 };
 
@@ -43,18 +88,32 @@ export class AtlasApi {
   #clientId: string | undefined;
   #clientSecret: string | undefined;
   #token: { value: string; expires: number } | undefined;
+  #authServerUrl: string | undefined;
+  #oauthClientId: string;
+  #loginOptions: AtlasLoginOptions;
+  #productInfo: ProductInfo | undefined;
+  #plugin: MongoDBOIDCPlugin | undefined;
+  #closed = new AbortController();
 
   constructor({
     fetch = globalThis.fetch as unknown as Fetch,
     baseUrl = 'https://cloud.mongodb.com',
     clientId = process.env.MONGODB_ATLAS_CLIENT_ID,
     clientSecret = process.env.MONGODB_ATLAS_CLIENT_SECRET,
+    authServerUrl = process.env.MONGODB_ATLAS_AUTH_SERVER_URL || undefined,
+    oauthClientId = ATLAS_OAUTH_CLIENT_ID,
+    login = {},
+    productInfo,
     operations = OPERATIONS,
   }: AtlasApiOptions = {}) {
     this.#fetch = fetch;
     this.#baseUrl = baseUrl;
     this.#clientId = clientId;
     this.#clientSecret = clientSecret;
+    this.#authServerUrl = authServerUrl;
+    this.#oauthClientId = oauthClientId;
+    this.#loginOptions = login;
+    this.#productInfo = productInfo;
     for (const op of operations) {
       this[op.tag] ??= Object.create(null);
       // The marker makes mongosh await the returned promise for the user.
@@ -65,20 +124,92 @@ export class AtlasApi {
     }
   }
 
+  // Cancels a pending browser login and stops the plugin's background token refreshes.
+  // A static method, so that it doesn't show up when completing `atlas.<TAB>`.
+  static async close(api: AtlasApi): Promise<void> {
+    api.#closed.abort(new Error('The Atlas API client was closed'));
+    await api.#plugin?.destroy();
+  }
+
   async #bearer(): Promise<string> {
+    if (this.#clientId && this.#clientSecret) {
+      return await this.#serviceAccountBearer(
+        this.#clientId,
+        this.#clientSecret
+      );
+    }
+    // Half a service account is a configuration mistake. Opening a browser instead would hide
+    // it, and would leave an automation waiting for a login nobody completes.
+    if (this.#clientId || this.#clientSecret) {
+      throw new Error(
+        'Set both MONGODB_ATLAS_CLIENT_ID and MONGODB_ATLAS_CLIENT_SECRET to use a service account, or neither to log in through the browser.'
+      );
+    }
+    return await this.#userBearer();
+  }
+
+  // The plugin caches the tokens, refreshes them before they expire and only opens the
+  // browser again when refreshing fails. Concurrent calls share a single login.
+  async #userBearer(): Promise<string> {
+    const issuer = this.#authServerUrl ?? authServerFromBaseUrl(this.#baseUrl);
+    const productInfo = this.#productInfo;
+    this.#plugin ??= createMongoDBOIDCPlugin({
+      ...this.#loginOptions,
+      signal: AbortSignal.any(
+        [this.#closed.signal, this.#loginOptions.signal].filter(
+          (signal) => signal !== undefined
+        )
+      ),
+      redirectServerRequestHandler:
+        this.#loginOptions.redirectServerRequestHandler ??
+        (productInfo &&
+          ((info) => oidcServerRequestHandler(productInfo, info))),
+      allowedFlows: this.#loginOptions.allowedFlows ?? ['auth-code'],
+      redirectURI: ATLAS_OAUTH_REDIRECT_URI,
+      // node-fetch's and the built-in Response differ in types only.
+      customFetch: this.#fetch as unknown as NonNullable<
+        MongoDBOIDCPluginOptions['customFetch']
+      >,
+      // The Atlas authorization server is an OAuth 2.0 server, not an OpenID provider: it
+      // publishes RFC 8414 metadata, issues no ID token to check a nonce against, and has no
+      // use for the `openid` and `offline_access` scopes.
+      discoveryAlgorithm: 'oauth2',
+      skipNonceInAuthCodeRequest: true,
+      defaultScopes: [],
+    });
+    try {
+      const { accessToken } =
+        await this.#plugin.mongoClientOptions.authMechanismProperties.OIDC_HUMAN_CALLBACK(
+          {
+            version: 1,
+            idpInfo: { issuer, clientId: this.#oauthClientId },
+            timeoutContext: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
+          }
+        );
+      return accessToken;
+    } catch (err) {
+      throw Object.assign(
+        new Error(
+          `Atlas login failed: ${(err as Error)?.message ?? String(err)}. ` +
+            'To use a service account instead, set MONGODB_ATLAS_CLIENT_ID and MONGODB_ATLAS_CLIENT_SECRET.'
+        ),
+        { cause: err }
+      );
+    }
+  }
+
+  async #serviceAccountBearer(
+    clientId: string,
+    clientSecret: string
+  ): Promise<string> {
     if (this.#token && this.#token.expires > Date.now()) {
       return this.#token.value;
-    }
-    if (!this.#clientId || !this.#clientSecret) {
-      throw new Error(
-        'Set MONGODB_ATLAS_CLIENT_ID and MONGODB_ATLAS_CLIENT_SECRET to a service account.'
-      );
     }
     const res = await this.#fetch(`${this.#baseUrl}/api/oauth/token`, {
       method: 'POST',
       headers: {
         authorization: `Basic ${Buffer.from(
-          `${this.#clientId}:${this.#clientSecret}`
+          `${clientId}:${clientSecret}`
         ).toString('base64')}`,
         'content-type': 'application/x-www-form-urlencoded',
         accept: 'application/json',
@@ -143,6 +274,19 @@ export class AtlasApi {
     }
     return result;
   }
+}
+
+// The authorization server that belongs to an Atlas host, like the Atlas CLI derives it:
+// cloud.mongodb.com -> authorize.mongodb.com, cloud-dev.mongodb.com -> authorize-dev.mongodb.com.
+export function authServerFromBaseUrl(baseUrl: string): string {
+  const url = new URL(baseUrl);
+  const [label] = url.hostname.split('.');
+  if (label === 'cloud' || label.startsWith('cloud-')) {
+    return `${url.protocol}//authorize${url.host.slice('cloud'.length)}`;
+  }
+  throw new Error(
+    `Cannot infer the Atlas authorization server for ${baseUrl}. Set MONGODB_ATLAS_AUTH_SERVER_URL to its issuer URL.`
+  );
 }
 
 // JSON, or the text itself when a body isn't JSON despite the media type, such as the XML
