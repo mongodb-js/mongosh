@@ -550,9 +550,14 @@ export class CliRepl implements MongoshIOProvider {
           productName: driverOptions.productName,
           productDocsLink: driverOptions.productDocsLink,
         },
-        // Set from --browser or the `browser` setting by prepareOIDCOptions(), so the Atlas
-        // login opens the same browser as OIDC logins to clusters.
-        login: { openBrowser: driverOptions.oidc?.openBrowser },
+        // Set by prepareOIDCOptions() from --browser or the `browser` setting and from
+        // --oidcFlows, so the Atlas login opens the same browser, allows the same flows and
+        // prints the device flow's code the same way as OIDC logins to clusters.
+        login: {
+          openBrowser: driverOptions.oidc?.openBrowser,
+          allowedFlows: driverOptions.oidc?.allowedFlows,
+          notifyDeviceFlow: driverOptions.oidc?.notifyDeviceFlow,
+        },
       }
     );
     markTime(TimingCategories.REPLInstantiation, 'initialized mongosh repl');

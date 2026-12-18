@@ -165,6 +165,7 @@ class MongoshNodeRepl implements EvaluationListener {
   closeTrace?: string;
   exitPromise?: Promise<never>;
   private sigintExitRequested = false;
+  private atlasApi: AtlasApi | undefined;
   input: Readable;
   lineByLineInput: LineByLineInput;
   output: Writable;
@@ -222,7 +223,7 @@ class MongoshNodeRepl implements EvaluationListener {
   async initialize(
     serviceProvider: ServiceProvider,
     greeting?: GreetingDetails,
-    // How the `atlas` global logs in through the browser when there is no service account.
+    // How the `atlas` global logs in when there is no service account.
     atlasApiOptions?: Pick<AtlasApiOptions, 'productInfo' | 'login'>
   ): Promise<InitializationToken> {
     const usePlainVMContext = this.shellCliOptions.jsContext === 'plain-vm';
@@ -409,8 +410,8 @@ class MongoshNodeRepl implements EvaluationListener {
 
     await this.finishInitializingNodeRepl();
     instanceState.setCtx(context);
-    // Without a service account, the first `atlas` call logs in through the browser.
-    context.atlas = new AtlasApi({
+    // Without a service account, the first `atlas` call logs in the user.
+    context.atlas = this.atlasApi = new AtlasApi({
       ...atlasApiOptions,
       fetch: this.ioProvider.fetch?.({ includeDeviceId: false }),
       // The plugin's events go to the log like those of OIDC logins to clusters, which
@@ -1260,6 +1261,10 @@ class MongoshNodeRepl implements EvaluationListener {
         await once(rs.repl, 'exit');
       }
       await rs.instanceState.close();
+      if (this.atlasApi) {
+        await AtlasApi.close(this.atlasApi);
+        this.atlasApi = undefined;
+      }
       if (!this.output.writableEnded && !this.output.destroyed) {
         await new Promise((resolve) =>
           this.output.write(this.outputFinishString, resolve)

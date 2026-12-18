@@ -188,11 +188,13 @@ describe('AtlasApi browser login', function () {
   let authorizeUrls: URL[];
   let callbackPages: { status: number; headers: Headers; body: string }[];
   let callbackParams: Record<string, string>;
+  let deviceRequests: URLSearchParams[];
   let atlas: any;
 
   // Plays the browser: follows the plugin's local redirect to the authorization endpoint and
   // returns to the loopback callback the way the Atlas consent page does.
-  // The plugin may finish before the browser has read the page, so tests await this.
+  // The plugin may finish before the browser has read the page, so tests that check the page
+  // await this, and afterEach drains it so that no page lands in the next test's state.
   let browserDone: Promise<void>[];
   function openBrowser(opts: { url: string }): Promise<void> {
     const done = browse(opts);
@@ -229,6 +231,7 @@ describe('AtlasApi browser login', function () {
     callbackPages = [];
     browserDone = [];
     callbackParams = {};
+    deviceRequests = [];
     fetch = sinon.stub();
     fetch
       .withArgs(`${ISSUER}/.well-known/oauth-authorization-server`)
@@ -238,6 +241,7 @@ describe('AtlasApi browser login', function () {
             issuer: ISSUER,
             authorization_endpoint: 'https://cloud.mongodb.com/oauth/authorize',
             token_endpoint: `${ISSUER}/tokens`,
+            device_authorization_endpoint: `${ISSUER}/device/authorize`,
             response_types_supported: ['code'],
             code_challenge_methods_supported: ['S256'],
             authorization_response_iss_parameter_supported: true,
@@ -258,6 +262,18 @@ describe('AtlasApi browser login', function () {
         })
       );
     });
+    fetch.withArgs(`${ISSUER}/device/authorize`).callsFake((_url, init) => {
+      deviceRequests.push(new URLSearchParams(String(init.body)));
+      return Promise.resolve(
+        json({
+          device_code: 'device1',
+          user_code: 'ABCD-EFGH',
+          verification_uri: 'https://cloud.mongodb.com/activate',
+          expires_in: 600,
+          interval: 1,
+        })
+      );
+    });
     fetch.callsFake(() => Promise.resolve(json({ name: 'c1' })));
     atlas = new AtlasApi({
       fetch,
@@ -269,7 +285,8 @@ describe('AtlasApi browser login', function () {
   });
 
   afterEach(async function () {
-    await Promise.all(browserDone);
+    await Promise.allSettled(browserDone);
+    await AtlasApi.close(atlas);
   });
 
   it('logs in through the browser with Authorization Code + PKCE when there is no service account', async function () {
@@ -436,6 +453,94 @@ describe('AtlasApi browser login', function () {
     expect(err.message).to.match(/^Atlas login failed: /);
     expect(err.message).to.include('MONGODB_ATLAS_CLIENT_ID');
   });
+
+  it('cancels a pending login when closed', async function () {
+    let browserOpened!: () => void;
+    const opened = new Promise<void>((resolve) => (browserOpened = resolve));
+    atlas = new AtlasApi({
+      fetch,
+      clientId: '',
+      clientSecret: '',
+      login: { openBrowser: () => (browserOpened(), Promise.resolve()) },
+      operations: [CREATE_CLUSTER],
+    });
+    const call = atlas.clusters
+      .createCluster({ groupId: 'g1' }, {})
+      .catch((e: Error) => e);
+    await opened;
+    await AtlasApi.close(atlas);
+    expect((await call).message).to.match(/^Atlas login failed: /);
+    expect(
+      fetch.getCalls().some((c) => String(c.args[0]).includes('/groups/'))
+    ).to.equal(false);
+  });
+
+  it('does not use the Device Authorization Grant unless allowed', async function () {
+    atlas = new AtlasApi({
+      fetch,
+      clientId: '',
+      clientSecret: '',
+      login: { openBrowser: () => Promise.reject(new Error('no browser')) },
+      operations: [CREATE_CLUSTER],
+    });
+    const err = await atlas.clusters
+      .createCluster({ groupId: 'g1' }, {})
+      .catch((e: Error) => e);
+    expect(err.message).to.match(/^Atlas login failed: /);
+    expect(deviceRequests).to.have.length(0);
+  });
+
+  for (const [description, login] of [
+    ['when it is the only allowed flow', { allowedFlows: ['device-auth'] }],
+    [
+      'when the browser cannot be opened',
+      {
+        allowedFlows: ['auth-code', 'device-auth'],
+        openBrowser: () => Promise.reject(new Error('no browser')),
+      },
+    ],
+  ] as const) {
+    it(`logs in with the Device Authorization Grant ${description}`, async function () {
+      const notifyDeviceFlow = sinon.stub();
+      atlas = new AtlasApi({
+        fetch,
+        clientId: '',
+        clientSecret: '',
+        login: {
+          ...login,
+          allowedFlows: [...login.allowedFlows],
+          notifyDeviceFlow,
+        },
+        operations: [CREATE_CLUSTER],
+      });
+      expect(
+        await atlas.clusters.createCluster({ groupId: 'g1' }, {})
+      ).to.deep.equal({ name: 'c1' });
+
+      expect(authorizeUrls).to.have.length(0);
+      expect(deviceRequests).to.have.length(1);
+      expect(deviceRequests[0].get('client_id')).to.equal(
+        ATLAS_OAUTH_CLIENT_ID
+      );
+      // The caller tells the user where to enter the code.
+      expect(notifyDeviceFlow.args).to.deep.equal([
+        [
+          {
+            userCode: 'ABCD-EFGH',
+            verificationUrl: 'https://cloud.mongodb.com/activate',
+          },
+        ],
+      ]);
+      expect(tokenRequests).to.have.length(1);
+      expect(Object.fromEntries(tokenRequests[0])).to.deep.include({
+        grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+        device_code: 'device1',
+      });
+      expect(fetch.lastCall.args[1].headers.authorization).to.equal(
+        'Bearer user-token1'
+      );
+    });
+  }
 
   it('derives the authorization server from the Atlas host', function () {
     expect(authServerFromBaseUrl('https://cloud.mongodb.com')).to.equal(

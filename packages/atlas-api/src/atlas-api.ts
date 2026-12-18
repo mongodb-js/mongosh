@@ -3,7 +3,9 @@
 // `atlas.clusters.listClusters({ groupId })` sends `GET /api/atlas/v2/groups/{groupId}/clusters`
 // with the API version pinned when the table was generated.
 // Auth: a service account from the environment, for automations and agents, or otherwise a
-// browser login (OAuth Authorization Code + PKCE) through @mongodb-js/oidc-plugin, for humans.
+// user login through @mongodb-js/oidc-plugin, for humans: in the browser (OAuth Authorization
+// Code + PKCE), or with a code entered on another device (Device Authorization Grant) when
+// the caller allows it.
 
 import type { RequestInit, Response } from '@mongodb-js/devtools-proxy-support';
 import {
@@ -40,19 +42,26 @@ const ATLAS_OAUTH_REDIRECT_URI = 'http://127.0.0.1:0/atlas-cli/callback';
 const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
 
 // The plugin options a caller may set. The rest describe the Atlas authorization server.
+// allowedFlows defaults to the browser login only. With 'device-auth' added, the plugin falls
+// back to the Device Authorization Grant when it cannot open a browser, and tells the user
+// where to enter the code through notifyDeviceFlow.
 export type AtlasLoginOptions = Pick<
   MongoDBOIDCPluginOptions,
+  | 'allowedFlows'
+  | 'notifyDeviceFlow'
   | 'openBrowser'
   | 'openBrowserTimeout'
   | 'redirectServerRequestHandler'
   | 'logger'
-  | 'signal'
->;
+> & {
+  // The plugin accepts any object shaped like an AbortSignal, but AbortSignal.any() needs one.
+  signal?: AbortSignal;
+};
 
 export type AtlasApiOptions = {
   fetch?: Fetch;
   baseUrl?: string;
-  // A service account. Without one, the first call logs in through the browser.
+  // A service account. Without one, the first call logs in the user.
   clientId?: string;
   clientSecret?: string;
   // The issuer of the Atlas authorization server, derived from baseUrl by default.
@@ -83,6 +92,7 @@ export class AtlasApi {
   #loginOptions: AtlasLoginOptions;
   #productInfo: ProductInfo | undefined;
   #plugin: MongoDBOIDCPlugin | undefined;
+  #closed = new AbortController();
 
   constructor({
     fetch = globalThis.fetch as unknown as Fetch,
@@ -113,6 +123,13 @@ export class AtlasApi {
     }
   }
 
+  // Cancels a pending browser login and stops the plugin's background token refreshes.
+  // A static method, so that it doesn't show up when completing `atlas.<TAB>`.
+  static async close(api: AtlasApi): Promise<void> {
+    api.#closed.abort(new Error('The Atlas API client was closed'));
+    await api.#plugin?.destroy();
+  }
+
   async #bearer(): Promise<string> {
     if (this.#clientId && this.#clientSecret) {
       return await this.#serviceAccountBearer(
@@ -137,11 +154,16 @@ export class AtlasApi {
     const productInfo = this.#productInfo;
     this.#plugin ??= createMongoDBOIDCPlugin({
       ...this.#loginOptions,
+      signal: AbortSignal.any(
+        [this.#closed.signal, this.#loginOptions.signal].filter(
+          (signal) => signal !== undefined
+        )
+      ),
       redirectServerRequestHandler:
         this.#loginOptions.redirectServerRequestHandler ??
         (productInfo &&
           ((info) => oidcServerRequestHandler(productInfo, info))),
-      allowedFlows: ['auth-code'],
+      allowedFlows: this.#loginOptions.allowedFlows ?? ['auth-code'],
       redirectURI: ATLAS_OAUTH_REDIRECT_URI,
       // node-fetch's and the built-in Response differ in types only.
       customFetch: this.#fetch as unknown as NonNullable<
