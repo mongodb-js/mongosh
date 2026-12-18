@@ -18,6 +18,8 @@ import { oidcServerRequestHandler, type ProductInfo } from './oidc-handler';
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 type Params = Record<string, unknown>;
+// An access token, and for a user login the id the plugin gave its token set.
+type Bearer = { value: string; tokenSetId?: string };
 export type Operation = {
   tag: string;
   name: string;
@@ -130,11 +132,14 @@ export class AtlasApi {
     await api.#plugin?.destroy();
   }
 
-  async #bearer(): Promise<string> {
+  // `rejected` is the bearer of an earlier attempt that Atlas answered with 401, e.g. because
+  // the session was revoked or the user logged out elsewhere. It is never handed out again.
+  async #bearer(rejected?: Bearer): Promise<Bearer> {
     if (this.#clientId && this.#clientSecret) {
       return await this.#serviceAccountBearer(
         this.#clientId,
-        this.#clientSecret
+        this.#clientSecret,
+        rejected
       );
     }
     // Half a service account is a configuration mistake. Opening a browser instead would hide
@@ -144,12 +149,14 @@ export class AtlasApi {
         'Set both MONGODB_ATLAS_CLIENT_ID and MONGODB_ATLAS_CLIENT_SECRET to use a service account, or neither to log in through the browser.'
       );
     }
-    return await this.#userBearer();
+    return await this.#userBearer(rejected);
   }
 
   // The plugin caches the tokens, refreshes them before they expire and only opens the
   // browser again when refreshing fails. Concurrent calls share a single login.
-  async #userBearer(): Promise<string> {
+  // Passing the id of a rejected token set makes the plugin discard it and refresh it or log
+  // in again, like the driver does when a server rejects a token.
+  async #userBearer(rejected?: Bearer): Promise<Bearer> {
     const issuer = this.#authServerUrl ?? authServerFromBaseUrl(this.#baseUrl);
     const productInfo = this.#productInfo;
     this.#plugin ??= createMongoDBOIDCPlugin({
@@ -177,15 +184,17 @@ export class AtlasApi {
       defaultScopes: [],
     });
     try {
-      const { accessToken } =
+      const { accessToken, refreshToken } =
         await this.#plugin.mongoClientOptions.authMechanismProperties.OIDC_HUMAN_CALLBACK(
           {
             version: 1,
             idpInfo: { issuer, clientId: this.#oauthClientId },
+            refreshToken: rejected?.tokenSetId,
             timeoutContext: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
           }
         );
-      return accessToken;
+      // The plugin's `refreshToken` is an opaque id of the token set, not the refresh token.
+      return { value: accessToken, tokenSetId: refreshToken };
     } catch (err) {
       throw Object.assign(
         new Error(
@@ -199,10 +208,14 @@ export class AtlasApi {
 
   async #serviceAccountBearer(
     clientId: string,
-    clientSecret: string
-  ): Promise<string> {
+    clientSecret: string,
+    rejected?: Bearer
+  ): Promise<Bearer> {
+    if (rejected && this.#token?.value === rejected.value) {
+      this.#token = undefined;
+    }
     if (this.#token && this.#token.expires > Date.now()) {
-      return this.#token.value;
+      return { value: this.#token.value };
     }
     const res = await this.#fetch(`${this.#baseUrl}/api/oauth/token`, {
       method: 'POST',
@@ -224,7 +237,7 @@ export class AtlasApi {
       value: json.access_token,
       expires: Date.now() + (json.expires_in - 60) * 1000,
     };
-    return this.#token.value;
+    return { value: this.#token.value };
   }
 
   async #call(op: Operation, params: Params = {}, body?: unknown) {
@@ -244,15 +257,27 @@ export class AtlasApi {
         url.searchParams.append(key, String(value));
       }
     }
-    const res = await this.#fetch(url.toString(), {
-      method: op.method,
-      headers: {
-        authorization: `Bearer ${await this.#bearer()}`,
-        accept: `${mediaType}+${op.format ?? 'json'}`,
-        ...(body === undefined ? {} : { 'content-type': `${mediaType}+json` }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const send = (bearer: Bearer) =>
+      this.#fetch(url.toString(), {
+        method: op.method,
+        headers: {
+          authorization: `Bearer ${bearer.value}`,
+          accept: `${mediaType}+${op.format ?? 'json'}`,
+          ...(body === undefined
+            ? {}
+            : { 'content-type': `${mediaType}+json` }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    const bearer = await this.#bearer();
+    let res = await send(bearer);
+    // A 401 means Atlas no longer accepts the token, although it has not expired yet (e.g. the
+    // session was revoked). Get a new one and retry once, instead of sending the dead token
+    // until it expires. The /unauth/ operations don't look at the token at all.
+    if (res.status === 401 && !op.path.includes('/unauth/')) {
+      await res.text().catch(() => undefined); // Release the connection.
+      res = await send(await this.#bearer(bearer));
+    }
     if (res.ok && op.format === 'gzip') {
       return Buffer.from(await res.arrayBuffer());
     }

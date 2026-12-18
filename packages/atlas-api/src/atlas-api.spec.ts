@@ -94,6 +94,33 @@ describe('AtlasApi', function () {
     });
   });
 
+  it('fetches a new service account token when Atlas rejects the cached one', async function () {
+    let tokens = 0;
+    fetch
+      .withArgs('https://cloud.mongodb.com/api/oauth/token')
+      .callsFake(() =>
+        Promise.resolve(
+          json({ access_token: `tok${++tokens}`, expires_in: 3600 })
+        )
+      );
+    fetch
+      .withArgs('https://cloud.mongodb.com/api/atlas/v2/groups/g1/clusters')
+      .callsFake((_url, init) =>
+        Promise.resolve(
+          init.headers.authorization === 'Bearer tok1'
+            ? json({ errorCode: 'UNAUTHORIZED' }, 401)
+            : json({ name: 'c1' }, 201)
+        )
+      );
+    expect(
+      await atlas.clusters.createCluster({ groupId: 'g1' }, {})
+    ).to.deep.equal({ name: 'c1' });
+    expect(tokens).to.equal(2);
+    expect(fetch.lastCall.args[1].headers.authorization).to.equal(
+      'Bearer tok2'
+    );
+  });
+
   it('rejects with the Atlas error code and detail', async function () {
     fetch.callsFake(() =>
       Promise.resolve(
@@ -401,6 +428,56 @@ describe('AtlasApi browser login', function () {
     expect(fetch.lastCall.args[1].headers.authorization).to.equal(
       'Bearer user-token1'
     );
+  });
+
+  it('drops a token that Atlas rejects and retries once with a new one', async function () {
+    fetch
+      .withArgs('https://cloud.mongodb.com/api/atlas/v2/groups/g1/clusters')
+      .callsFake((_url, init) =>
+        Promise.resolve(
+          init.headers.authorization === 'Bearer user-token1'
+            ? json({ errorCode: 'UNAUTHORIZED', detail: 'revoked' }, 401)
+            : json({ name: 'c1' })
+        )
+      );
+    expect(
+      await atlas.clusters.createCluster({ groupId: 'g1' }, {})
+    ).to.deep.equal({ name: 'c1' });
+    // The plugin refreshes the rejected token set instead of opening the browser again.
+    expect(authorizeUrls).to.have.length(1);
+    expect(tokenRequests.map((body) => body.get('grant_type'))).to.deep.equal([
+      'authorization_code',
+      'refresh_token',
+    ]);
+    expect(fetch.lastCall.args[1].headers.authorization).to.equal(
+      'Bearer user-token2'
+    );
+    // Later calls keep using the new token.
+    await atlas.clusters.createCluster({ groupId: 'g1' }, {});
+    expect(tokenRequests).to.have.length(2);
+    expect(fetch.lastCall.args[1].headers.authorization).to.equal(
+      'Bearer user-token2'
+    );
+  });
+
+  it('retries a rejected call only once', async function () {
+    fetch
+      .withArgs('https://cloud.mongodb.com/api/atlas/v2/groups/g1/clusters')
+      .callsFake(() =>
+        Promise.resolve(
+          json({ errorCode: 'UNAUTHORIZED', detail: 'nope' }, 401)
+        )
+      );
+    const err = await atlas.clusters
+      .createCluster({ groupId: 'g1' }, {})
+      .catch((e: Error) => e);
+    expect(err.message).to.equal('UNAUTHORIZED: nope');
+    expect(err.status).to.equal(401);
+    expect(
+      fetch.withArgs(
+        'https://cloud.mongodb.com/api/atlas/v2/groups/g1/clusters'
+      ).callCount
+    ).to.equal(2);
   });
 
   it('prefers a service account when one is set', async function () {
