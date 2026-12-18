@@ -268,6 +268,10 @@ describe('AtlasApi browser login', function () {
     });
   });
 
+  afterEach(async function () {
+    await Promise.all(browserDone);
+  });
+
   it('logs in through the browser with Authorization Code + PKCE when there is no service account', async function () {
     expect(
       await atlas.clusters.createCluster({ groupId: 'g1' }, {})
