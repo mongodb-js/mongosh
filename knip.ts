@@ -185,7 +185,8 @@ const config: KnipConfig = {
     },
 
     "packages/atlas-api": {
-      entry: ["scripts/*.mts"],
+      // The weekly cron runs the generator, so it counts as production code.
+      entry: ["scripts/*.mts!"],
     },
 
     "packages/snippet-manager": {

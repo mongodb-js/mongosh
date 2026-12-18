@@ -89,6 +89,35 @@ describe('AtlasApi', function () {
     });
   });
 
+  it('sends an unauthenticated preview operation without credentials', async function () {
+    atlas = new AtlasApi({
+      fetch,
+      operations: [
+        op({
+          tag: 'ephemeralClusters',
+          name: 'createEphemeralCluster',
+          method: 'POST',
+          path: '/api/atlas/v2/unauth/ephemeralClusters:create',
+          version: 'preview',
+          unauth: true,
+        }),
+      ],
+    });
+    await atlas.ephemeralClusters.createEphemeralCluster(
+      {},
+      { clusterName: 'e1' }
+    );
+    expect(fetch.callCount).to.equal(1);
+    const [url, init] = fetch.lastCall.args;
+    expect(url).to.equal(
+      'https://cloud.mongodb.com/api/atlas/v2/unauth/ephemeralClusters:create'
+    );
+    expect(init.headers).to.deep.equal({
+      accept: 'application/vnd.atlas.preview+json',
+      'content-type': 'application/vnd.atlas.preview+json',
+    });
+  });
+
   it('rejects with the Atlas error code and detail', async function () {
     fetch.callsFake(() =>
       Promise.resolve(
@@ -209,7 +238,7 @@ describe('generate-atlas-api toOperations', function () {
     expect(createCluster.version).to.equal('2024-10-23');
   });
 
-  it('picks the newest dated version, resolves shared query parameters and keeps non-JSON formats', function () {
+  it('picks the newest dated version, resolves shared query parameters, keeps non-JSON formats and preview-only and unauthenticated operations', function () {
     const spec = {
       paths: {
         '/api/atlas/v2/groups/{groupId}/clusters': {
@@ -249,6 +278,7 @@ describe('generate-atlas-api toOperations', function () {
           get: {
             operationId: 'previewOnly',
             tags: ['Clusters'],
+            security: [],
             responses: {
               200: { content: { 'application/vnd.atlas.preview+json': {} } },
             },
@@ -267,6 +297,13 @@ describe('generate-atlas-api toOperations', function () {
       CREATE_CLUSTER,
       { ...csv, name: 'csvOnly', method: 'PUT', format: 'csv' },
       { ...csv, name: 'jsonOrCsv', method: 'PATCH' },
+      {
+        ...csv,
+        name: 'previewOnly',
+        method: 'GET',
+        version: 'preview',
+        unauth: true,
+      },
     ]);
   });
 });

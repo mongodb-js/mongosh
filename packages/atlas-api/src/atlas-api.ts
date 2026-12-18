@@ -15,8 +15,9 @@ export type Operation = {
   method: string;
   path: string;
   query: string[];
-  version: string; // e.g. 2024-08-05
+  version: string; // e.g. 2024-08-05, or 'preview'
   format?: string; // The success media type when not JSON, e.g. 'csv' or 'gzip'
+  unauth?: true; // Sent without credentials, e.g. createEphemeralCluster
 };
 
 const SYNTHETIC_PROMISE = Symbol.for('@@mongosh.syntheticPromise');
@@ -116,7 +117,9 @@ export class AtlasApi {
     const res = await this.#fetch(url.toString(), {
       method: op.method,
       headers: {
-        authorization: `Bearer ${await this.#bearer()}`,
+        ...(op.unauth
+          ? {}
+          : { authorization: `Bearer ${await this.#bearer()}` }),
         accept: `${mediaType}+${op.format ?? 'json'}`,
         ...(body === undefined ? {} : { 'content-type': `${mediaType}+json` }),
       },
