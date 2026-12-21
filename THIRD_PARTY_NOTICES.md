@@ -1,5 +1,5 @@
 The following third-party software is used by and included in **mongosh**.
-This document was automatically generated on Thu Dec 17 2026.
+This document was automatically generated on Mon Dec 21 2026.
 
 ## List of dependencies
 
@@ -409,9 +409,8 @@ Package|Version|License
 **[safe-push-apply](#73bdcfcde76bedc844dc7fd66aed8cfdfc7407496b9cfc693aeb30a1aaac5652)**|1.0.0|MIT
 **[safe-regex-test](#1edeb558d8507fe8b6b46b09e3163c49dbc84c8cda49fdf48b4f4f391d2da6e4)**|1.1.0|MIT
 **[safer-buffer](#2fb14d3728e4ebf313be4634b146bd90cd3ad3559157baec03b64eec0878a0ba)**|2.1.2|MIT
-**[semver](#8b8f657069cf84b7ca932ab17eb24a0a55a8053ccd2a36c03185dadab64db3f8)**|6.3.1|ISC
+**[semver](#0a89d8ca4c7a992f65432986c7f17c011e31b5d8e1c172e6dcdfea11dd3b02b2)**|6.3.2|ISC
 **[semver](#9820574a08f66349702b3a538cfb93136780250f98497b337bc415b68c8748d0)**|7.7.2|ISC
-**[semver](#82a86616e50ded7925322daf1aa73ade1c2c4b1f4f9ac088bc8cb5b82de067bd)**|7.8.5|ISC
 **[semver](#302f8da5f167ba57bc8e154367582890e9e609cedacd938a6ae8cdaa6aaeec48)**|7.8.6|ISC
 **[send](#1b29954c091694853ad3454c280ae2131fc5527135a7551588bce2719b54cc70)**|1.2.0|MIT
 **[serve-static](#ae8c8c81ae13ef8d08a78c4e33b04ea28b5ed9f8ccb43ace3850b1c6549fe636)**|2.2.0|MIT
@@ -31293,8 +31292,8 @@ License files:
       
 
 
-<a id="8b8f657069cf84b7ca932ab17eb24a0a55a8053ccd2a36c03185dadab64db3f8"></a>
-### [semver](https://www.npmjs.com/package/semver) (version 6.3.1)
+<a id="0a89d8ca4c7a992f65432986c7f17c011e31b5d8e1c172e6dcdfea11dd3b02b2"></a>
+### [semver](https://www.npmjs.com/package/semver) (version 6.3.2)
 License tags: ISC
 
 License files:
@@ -31320,31 +31319,6 @@ License files:
 
 <a id="9820574a08f66349702b3a538cfb93136780250f98497b337bc415b68c8748d0"></a>
 ### [semver](https://www.npmjs.com/package/semver) (version 7.7.2)
-License tags: ISC
-
-License files:
-* LICENSE:
-
-      The ISC License
-      
-      Copyright (c) Isaac Z. Schlueter and Contributors
-      
-      Permission to use, copy, modify, and/or distribute this software for any
-      purpose with or without fee is hereby granted, provided that the above
-      copyright notice and this permission notice appear in all copies.
-      
-      THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-      WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-      MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-      ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-      WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-      ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-      IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-      
-
-
-<a id="82a86616e50ded7925322daf1aa73ade1c2c4b1f4f9ac088bc8cb5b82de067bd"></a>
-### [semver](https://www.npmjs.com/package/semver) (version 7.8.5)
 License tags: ISC
 
 License files:

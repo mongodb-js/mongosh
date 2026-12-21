@@ -26,8 +26,9 @@ export type Operation = {
   method: string;
   path: string;
   query: string[];
-  version: string; // e.g. 2024-08-05
+  version: string; // e.g. 2024-08-05, or 'preview'
   format?: string; // The success media type when not JSON, e.g. 'csv' or 'gzip'
+  unauth?: true; // Sent without credentials, e.g. createEphemeralCluster
 };
 
 const SYNTHETIC_PROMISE = Symbol.for('@@mongosh.syntheticPromise');
@@ -257,11 +258,11 @@ export class AtlasApi {
         url.searchParams.append(key, String(value));
       }
     }
-    const send = (bearer: Bearer) =>
+    const send = (bearer: Bearer | undefined) =>
       this.#fetch(url.toString(), {
         method: op.method,
         headers: {
-          authorization: `Bearer ${bearer.value}`,
+          ...(bearer ? { authorization: `Bearer ${bearer.value}` } : {}),
           accept: `${mediaType}+${op.format ?? 'json'}`,
           ...(body === undefined
             ? {}
@@ -269,12 +270,13 @@ export class AtlasApi {
         },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
-    const bearer = await this.#bearer();
+    // Operations marked unauth are sent without credentials, so they need no token.
+    const bearer = op.unauth ? undefined : await this.#bearer();
     let res = await send(bearer);
     // A 401 means Atlas no longer accepts the token, although it has not expired yet (e.g. the
     // session was revoked). Get a new one and retry once, instead of sending the dead token
-    // until it expires. The /unauth/ operations don't look at the token at all.
-    if (res.status === 401 && !op.path.includes('/unauth/')) {
+    // until it expires.
+    if (res.status === 401 && bearer) {
       await res.text().catch(() => undefined); // Release the connection.
       res = await send(await this.#bearer(bearer));
     }
