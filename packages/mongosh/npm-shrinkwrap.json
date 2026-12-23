@@ -1671,9 +1671,9 @@
       }
     },
     "node_modules/@mongodb-js/oidc-http-server-pages": {
-      "version": "2.0.5",
-      "resolved": "https://registry.npmjs.org/@mongodb-js/oidc-http-server-pages/-/oidc-http-server-pages-2.0.5.tgz",
-      "integrity": "sha512-mS4NLrTbhtPtb1DFBKApnbpDj++q6vnMl8hNxnWcm++Xrn/RxUGMWRamo54Vu2SLlMbdeoxbg033u3/BYuwezQ==",
+      "version": "2.0.17",
+      "resolved": "https://registry.npmjs.org/@mongodb-js/oidc-http-server-pages/-/oidc-http-server-pages-2.0.17.tgz",
+      "integrity": "sha512-Fs7KOZIC1SxA09qLKdfaJtf9LQjXVuDU1PZfMsCLtB1xJ6l46tbATvbPPs0cDyuAHocqsyLDiXM3x7Bu516y4A==",
       "license": "Apache-2.0"
     },
     "node_modules/@mongodb-js/oidc-plugin": {
@@ -1864,7 +1864,9 @@
       "version": "0.1.0",
       "license": "Apache-2.0",
       "dependencies": {
-        "@mongodb-js/devtools-proxy-support": "^0.7.29"
+        "@mongodb-js/devtools-proxy-support": "^0.7.29",
+        "@mongodb-js/oidc-http-server-pages": "^2.0.17",
+        "@mongodb-js/oidc-plugin": "^2.2.1"
       },
       "devDependencies": {
         "@mongodb-js/eslint-config-mongosh": "^1.0.0",
