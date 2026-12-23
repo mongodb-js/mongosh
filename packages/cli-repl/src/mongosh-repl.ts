@@ -34,7 +34,7 @@ import type { ReadStream, WriteStream } from 'tty';
 import { callbackify, promisify } from 'util';
 import stripAnsi from 'strip-ansi';
 import * as asyncRepl from './async-repl';
-import { AtlasApi, type Fetch } from '@mongosh/atlas-api';
+import { AtlasApi, type AtlasApiOptions, type Fetch } from '@mongosh/atlas-api';
 import type { StyleDefinition } from './clr';
 import clr from './clr';
 import { MONGOSH_WIKI, TELEMETRY_GREETING_MESSAGE } from './constants';
@@ -165,6 +165,7 @@ class MongoshNodeRepl implements EvaluationListener {
   closeTrace?: string;
   exitPromise?: Promise<never>;
   private sigintExitRequested = false;
+  private atlasApi: AtlasApi | undefined;
   input: Readable;
   lineByLineInput: LineByLineInput;
   output: Writable;
@@ -221,7 +222,9 @@ class MongoshNodeRepl implements EvaluationListener {
    */
   async initialize(
     serviceProvider: ServiceProvider,
-    greeting?: GreetingDetails
+    greeting?: GreetingDetails,
+    // How the `atlas` global logs in when there is no service account.
+    atlasApiOptions?: Pick<AtlasApiOptions, 'productInfo' | 'login'>
   ): Promise<InitializationToken> {
     const usePlainVMContext = this.shellCliOptions.jsContext === 'plain-vm';
 
@@ -407,8 +410,13 @@ class MongoshNodeRepl implements EvaluationListener {
 
     await this.finishInitializingNodeRepl();
     instanceState.setCtx(context);
-    context.atlas = new AtlasApi({
+    // Without a service account, the first `atlas` call logs in the user.
+    context.atlas = this.atlasApi = new AtlasApi({
+      ...atlasApiOptions,
       fetch: this.ioProvider.fetch?.({ includeDeviceId: false }),
+      // The plugin's events go to the log like those of OIDC logins to clusters, which
+      // devtools-connect also sends to the bus.
+      login: { logger: this.bus, ...atlasApiOptions?.login },
     });
 
     this.setupHistoryCommand();
@@ -1253,6 +1261,10 @@ class MongoshNodeRepl implements EvaluationListener {
         await once(rs.repl, 'exit');
       }
       await rs.instanceState.close();
+      if (this.atlasApi) {
+        await AtlasApi.close(this.atlasApi);
+        this.atlasApi = undefined;
+      }
       if (!this.output.writableEnded && !this.output.destroyed) {
         await new Promise((resolve) =>
           this.output.write(this.outputFinishString, resolve)
