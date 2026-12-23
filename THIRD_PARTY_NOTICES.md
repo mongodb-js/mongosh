@@ -1,5 +1,5 @@
 The following third-party software is used by and included in **mongosh**.
-This document was automatically generated on Mon Dec 21 2026.
+This document was automatically generated on Wed Dec 23 2026.
 
 ## List of dependencies
 
