@@ -1430,7 +1430,7 @@ const translations: Catalog = {
             revokeRolesFromUser: {
               link: 'https://mongodb.com/docs/manual/reference/method/db.revokeRolesFromUser',
               description:
-                'Removes a one or more roles from a user on the current database.',
+                'Removes one or more roles from a user on the current database.',
               example:
                 'db.revokeRolesFromUser( "<username>", [ <roles> ], { <writeConcern> } )',
             },
@@ -1476,7 +1476,7 @@ const translations: Catalog = {
             revokeRolesFromRole: {
               link: 'https://mongodb.com/docs/manual/reference/method/db.revokeRolesFromRole',
               description:
-                'Removes a one or more roles from a role on the current database.',
+                'Removes one or more roles from a role on the current database.',
               example:
                 'db.revokeRolesFromRole( "<rolename>", [ <roles> ], { <writeConcern> } )',
             },
@@ -1489,9 +1489,9 @@ const translations: Catalog = {
             revokePrivilegesFromRole: {
               link: 'https://mongodb.com/docs/manual/reference/method/db.revokePrivilegesFromRole',
               description:
-                'Removes a one or more privileges from a role on the current database.',
+                'Removes one or more privileges from a role on the current database.',
               example:
-                'db.revokeRolesFromRole( "<rolename>", [ <privileges> ], { <writeConcern> } )',
+                'db.revokePrivilegesFromRole( "<rolename>", [ <privileges> ], { <writeConcern> } )',
             },
             getRole: {
               link: 'https://mongodb.com/docs/manual/reference/method/db.getRole',
