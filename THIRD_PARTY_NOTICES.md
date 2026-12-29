@@ -1,5 +1,5 @@
 The following third-party software is used by and included in **mongosh**.
-This document was automatically generated on Sun Dec 27 2026.
+This document was automatically generated on Tue Dec 29 2026.
 
 ## List of dependencies
 
@@ -165,7 +165,7 @@ Package|Version|License
 **[bindings](#acdb65ce90d2786593049f690752613250632fd5aeaa2960152abc4f0e8f3a44)**|1.5.0|MIT
 **[bl](#0e8c95ceb67a28a94b8caec6fa59d55974c80aab5dcf21bf1b17b0867f694c3c)**|4.1.0|MIT
 **[body-parser](#7a0002a2b6f3e70a09cdb5b88b1a505812ad18883df423a5ebcb0b8c8cf8ea09)**|2.4.0|MIT
-**[bowser](#7e460d0286b39487b80f23af29982a9014c20f7f25403c57b17994658645b78c)**|2.14.1|MIT
+**[bowser](#44558670997303dc3624a7d297cae3f92b7d702d05321914dbe0117994a1778b)**|2.15.1|MIT
 **[browserslist](#3a679ad65ccac1e9fae6dd19c08b7010652331cb1dc57c1ceae76066f33b5197)**|4.28.8|MIT
 **[bson](#bddbf1c19c2031771624108aa332cb5cc1bf1301c99e5acb93bc77c76582f14b)**|7.3.3|Apache-2.0
 **[buffer-from](#d08b5e69ef91add4f03dac1707f36962c172cf6cccaf6f9ff2ca502a5210d287)**|1.1.2|MIT
@@ -20886,8 +20886,8 @@ License files:
       
 
 
-<a id="7e460d0286b39487b80f23af29982a9014c20f7f25403c57b17994658645b78c"></a>
-### [bowser](https://www.npmjs.com/package/bowser) (version 2.14.1)
+<a id="44558670997303dc3624a7d297cae3f92b7d702d05321914dbe0117994a1778b"></a>
+### [bowser](https://www.npmjs.com/package/bowser) (version 2.15.1)
 License tags: MIT
 
 License files:
