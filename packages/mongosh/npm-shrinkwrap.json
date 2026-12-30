@@ -3331,9 +3331,9 @@
       }
     },
     "node_modules/basic-ftp": {
-      "version": "6.2.6",
-      "resolved": "https://registry.npmjs.org/basic-ftp/-/basic-ftp-6.2.6.tgz",
-      "integrity": "sha512-0EjZCaodOz6yiokv2JA1VyKGNdGxULZ+GGlPgG9tm4d+T/bHtX1hUch8CumDneBfpIbiSdn7TaCGwpM+gwsOlw==",
+      "version": "6.2.7",
+      "resolved": "https://registry.npmjs.org/basic-ftp/-/basic-ftp-6.2.7.tgz",
+      "integrity": "sha512-Cw5t1OsEGHOavakzsfzH/5Ap6I3/rTgQt/UdFyeknTlteVZCck/JY9RFdLHkkA8/WX1quaPDoEEeZKRL9h+dAw==",
       "license": "MIT",
       "engines": {
         "node": ">=10.0.0"
