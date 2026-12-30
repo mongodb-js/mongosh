@@ -71,8 +71,8 @@
     "@mongodb-js/get-os-info": "^0.7.0",
     "@mongodb-js/mongodb-redact": "^1.4.19",
     "@mongosh/arg-parser": "^5.6.5",
-    "@mongosh/autocomplete": "^5.9.14",
     "@mongosh/atlas-api": "^0.1.0",
+    "@mongosh/autocomplete": "^5.9.14",
     "@mongosh/editor": "^5.9.14",
     "@mongosh/errors": "^2.6.0",
     "@mongosh/history": "^2.6.0",
@@ -117,7 +117,7 @@
     "@types/text-table": "^0.2.1",
     "chai-as-promised": "^8.0.2",
     "eslint": "^7.25.0",
-    "mongodb": "^7.5.0",
+    "mongodb": "^7.10.1",
     "mongodb-crypt-library-dummy": "^1.0.2",
     "prettier": "^2.8.8",
     "webpack-merge": "^5.8.0"
