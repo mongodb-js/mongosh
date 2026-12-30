@@ -177,6 +177,7 @@ internal class MongoShellConverter(private val context: MongoShellContext, priva
             v.instanceOf(context, bsonTypes.minKey) -> MinKeyResult()
             v.instanceOf(context, bsonTypes.objectId) -> ObjectIdResult(JsonReader(v.invokeMember("toExtendedJSON").toString()).readObjectId())
             v.instanceOf(context, bsonTypes.numberDecimal) -> Decimal128Result(JsonReader(v.invokeMember("toExtendedJSON").toString()).readDecimal128())
+            v.instanceOf(context, bsonTypes.numberDouble) -> DoubleResult(v["value"]!!.asDouble())
             v.instanceOf(context, bsonTypes.numberInt) -> IntResult(JsonReader(v.invokeMember("toExtendedJSON").toString()).readInt32())
             v.instanceOf(context, bsonTypes.bsonSymbol) -> SymbolResult(Symbol(JsonReader(v.invokeMember("toExtendedJSON").toString()).readSymbol()))
             v.instanceOf(context, bsonTypes.timestamp) -> {
@@ -238,6 +239,7 @@ private class BsonTypes(context: MongoShellContext) {
     val minKey: Value        by lazy { context.eval("new MinKey().constructor") }
     val objectId: Value      by lazy { context.eval("new ObjectId().constructor") }
     val numberDecimal: Value by lazy { context.eval("new NumberDecimal().constructor") }
+    val numberDouble: Value  by lazy { context.eval("new Double(0).constructor") }
     val numberInt: Value     by lazy { context.eval("new NumberInt().constructor") }
     val timestamp: Value     by lazy { context.eval("((OriginalTimestamp) => { const Timestamp = function Timestamp(i, t) { return OriginalTimestamp({ i: i >>> 0, t: t >>> 0 }) }; Timestamp.prototype = OriginalTimestamp.prototype; return Timestamp; })(Timestamp)") }
     val code: Value          by lazy { context.eval("new Code().constructor") }
