@@ -1,5 +1,8 @@
 package com.mongodb.mongosh
 
+import com.mongodb.mongosh.result.DoubleResult
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CollectionTest : ShellTestCase() {
@@ -71,6 +74,29 @@ class CollectionTest : ShellTestCase() {
     @Test fun testUpdateOnePipeline()      = test()
     @Test fun testUpdateOneUpsert()        = test()
     @Test fun testWithPeriod()             = test()
+
+    @Test fun testExplicitDouble() {
+        withShell { shell ->
+            assertEquals(DoubleResult(1.0), shell.eval("Double(1)"))
+            assertEquals(DoubleResult(-0.0), shell.eval("new Double(-0)"))
+            assertEquals(DoubleResult(Double.NaN), shell.eval("Double(NaN)"))
+            assertEquals(DoubleResult(Double.POSITIVE_INFINITY), shell.eval("Double(Infinity)"))
+            assertEquals("NaN", shell.eval("Double(NaN)")._asPrintable())
+            assertTrue(shell.eval("1").value is Int)
+        }
+    }
+
+    @Test fun testInsertExplicitDouble() {
+        withShell { shell ->
+            try {
+                shell.eval("db.coll.insertOne({n: Double(1), nested: [new Double(2.5)], i: 1})")
+                val count = shell.eval("db.coll.countDocuments({n: {\$type: 'double'}, 'nested.0': {\$type: 'double'}, i: {\$type: 'int'}})").value
+                assertEquals(1L, (count as Number).toLong())
+            } finally {
+                shell.eval("db.coll.drop()")
+            }
+        }
+    }
 
     private fun test() {
         val name = (Throwable()).stackTrace[1].methodName.removePrefix("test")

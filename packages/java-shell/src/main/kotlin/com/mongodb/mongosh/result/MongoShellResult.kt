@@ -57,7 +57,7 @@ class BooleanResult(override val value: Boolean) : MongoShellResult<Boolean>()
 
 class DoubleResult(override val value: Double) : MongoShellResult<Double>() {
     override fun _asPrintable(): String {
-        return value.toBigDecimal().toPlainString()
+        return if (value.isFinite()) value.toBigDecimal().toPlainString() else value.toString()
     }
 }
 
