@@ -141,11 +141,11 @@
   "overrides": {
     "basic-ftp": "^6.2.7",
     "editorconfig": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.25"
     },
     "js-beautify": {
       "glob": {
-        "minimatch": "^11.0.1"
+        "minimatch": "^11.0.25"
       }
     },
     "js-yaml@^4.0.0": "^4.3.0",
