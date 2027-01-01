@@ -33,7 +33,7 @@ jobs:
         run: npm run test-262 -- baseline
 
       - name: Upload baseline results
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: "baseline"
           path: tmp/test262-out/baseline-output.json
@@ -58,7 +58,7 @@ jobs:
         run: npm run test-262 -- current
 
       - name: Upload current results
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: "current"
           path: tmp/test262-out/current-output.json
@@ -114,7 +114,7 @@ jobs:
             })
 
       - name: Upload diff results
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: "test262-diff"
           path: tmp/test262.json
